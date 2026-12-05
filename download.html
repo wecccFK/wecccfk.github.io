@@ -36,8 +36,8 @@
         <li>按提示确认，等待自动下载 44 个模组 → <b>开玩！</b></li>
       </ol>
       <div style="margin-top:18px">
-        <a class="mcbtn" id="dl-url" href="https://github.com/benshaokkkkk/MC-CODE/releases/tag/v1.1.0-by" target="_blank" rel="noopener">⬇ 下载最新版</a>
-        <a class="mcbtn ghost" href="https://github.com/benshaokkkkk/MC-CODE/releases" target="_blank" rel="noopener">全部版本</a>
+        <a class="mcbtn" id="dl-url" href="https://github.com/benshaokkkkk/MC-CODE/releases/download/v1.1.0-by/chongsheng-gaoji-zhiwang-1.1.0-by.mrpack" download>⬇ 直接下载整合包</a>
+        <a class="mcbtn ghost" id="dl-alt" href="https://github.com/benshaokkkkk/MC-CODE/releases/tag/v1.1.0-by" target="_blank" rel="noopener">Releases 页 ↗</a>
       </div>
       <p style="margin-top:14px;font-size:13px;color:var(--ink-dim)">
         ❓ 安装问题见 <a href="index.html#faq">FAQ</a> · 版本变化见 <a href="changelog.html">更新日志</a></p>
@@ -80,9 +80,16 @@
       document.getElementById("dl-name").textContent=asset.name;
       document.getElementById("dl-name2").textContent=asset.name;
       document.getElementById("dl-size").textContent=(asset.size/1048576).toFixed(1)+" MB";
-      document.getElementById("dl-url").href=asset.browser_download_url;
+      const btn=document.getElementById("dl-url");
+      btn.href=asset.browser_download_url;
+      btn.setAttribute("download","");
+      document.getElementById("dl-alt").href=r.html_url;
     }else{
-      document.getElementById("dl-url").href=r.html_url;
+      const btn=document.getElementById("dl-url");
+      btn.removeAttribute("download");
+      btn.href=r.html_url;
+      btn.textContent="⬇ 到 Releases 页下载";
+      document.getElementById("dl-alt").hidden=true;
     }
     if(sha) document.getElementById("dl-sha1").textContent=sha[1];
     status.textContent="✅ 实时同步最新 Release";

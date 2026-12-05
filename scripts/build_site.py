@@ -60,6 +60,7 @@ def main():
             "url": asset and asset["browser_download_url"],
         }
         releases_all = get_json(f"https://api.github.com/repos/{REPO}/releases?per_page=20")
+        releases_all.sort(key=lambda r: r.get("published_at") or "", reverse=True)
         releases = []
         for rel in releases_all:
             if rel.get("draft"):

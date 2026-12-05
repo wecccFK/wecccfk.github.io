@@ -55,7 +55,7 @@ document.getElementById("themeBtn")?.addEventListener("click", e =>
 /* ---------- 全局搜索 ---------- */
 const PAGES = [
   {g:"页面", t:"首页", d:"特性 · 画廊 · FAQ", url:"index.html", k:"home 首页 主页 特性 画廊"},
-  {g:"页面", t:"模组图鉴", d:"46 个模组浏览与筛选", url:"mods.html", k:"mods 模组 图鉴 列表 机械"},
+  {g:"页面", t:"模组图鉴", d:"全部模组浏览与筛选", url:"mods.html", k:"mods 模组 图鉴 列表 机械"},
   {g:"页面", t:"更新日志", d:"版本历史 · 自动同步 Releases", url:"changelog.html", k:"changelog 更新 日志 版本 release"},
   {g:"页面", t:"下载整合包", d:"mrpack 下载 · 安装教程", url:"download.html", k:"download 下载 安装 mrpack PCL2 HMCL"},
   {g:"页面", t:"常见问题 FAQ", d:"配置 · 光影 · 材质包 · 存档", url:"index.html#faq", k:"faq 问题 帮助 配置 光影 材质包 存档"},
@@ -68,10 +68,28 @@ const FAQ = [
   {t:"启动时下载模组很慢？", d:"PCL2 可切换 Modrinth 镜像下载源", url:"index.html#faq"},
   {t:"遇到问题去哪反馈？", d:"GitHub 仓库 Issues 提交反馈", url:"index.html#faq"},
 ].map(x => ({g:"FAQ", url:x.url, k:"", ...x}));
-const VERSIONS = [
-  {g:"版本", t:"v1.1.0-by", d:"轻量高帧版 · 2026-12-05", url:"changelog.html", k:"1.1.0 by 轻量 高帧"},
-  {g:"版本", t:"v1.0.0", d:"首发版 · 2026-12-05", url:"changelog.html", k:"1.0.0 首发"},
-];
+let VERSIONS = null;
+async function loadVersions(){
+  if(VERSIONS) return VERSIONS;
+  try{
+    const res = await fetch("https://api.github.com/repos/"+REPO+"/releases?per_page=30");
+    if(res.ok){
+      const list = await res.json();
+      VERSIONS = list.map(r=>({g:"版本", t:r.tag_name,
+        d:(r.published_at?r.published_at.slice(0,10):"")+(r.prerelease?" · 预发布":""),
+        url:"changelog.html", k:r.tag_name}));
+    }
+  }catch(e){}
+  if(!VERSIONS){
+    try{
+      const res=await fetch("site_data.json");
+      if(res.ok){ const d=await res.json();
+        VERSIONS=(d.releases||[]).map(r=>({g:"版本",t:r.tag,d:r.date,url:"changelog.html",k:r.tag}));
+      }
+    }catch(e){}
+  }
+  return VERSIONS||[];
+}
 
 /* ---------- 模组数据：实时拉取 MC-CODE 仓库清单，失败回退本地快照 ---------- */
 window.__classifyMod = function(m){
@@ -114,11 +132,11 @@ window.__loadMods = async function(branch){
 let INDEX = null;
 async function buildIndex(){
   if(INDEX) return INDEX;
-  const mods = await loadMods();
+  const [mods, versions] = await Promise.all([loadMods(), loadVersions()]);
   INDEX = [
     ...PAGES,
     ...FAQ,
-    ...VERSIONS,
+    ...versions,
     ...mods.map(m => ({g:"模组", t:m.name, d:m.file, k:(m.cat||"")+" "+(m.src||""),
       url:"mods.html?q=" + encodeURIComponent(m.name)})),
   ];

@@ -23,7 +23,7 @@
 
 <div class="phead">
   <h1>模组图鉴</h1>
-  <p>46 个模组 · 数据来自 mods.manifest.json · 支持搜索与分类筛选</p>
+  <p>数据实时读取自代码仓库 · 支持搜索、分类筛选与跨分支对比 <span class="tag teal" id="mod-src">连接中…</span></p>
 </div>
 
 <section style="padding-top:16px"><div class="wrap">
@@ -86,7 +86,8 @@ async function refresh(){
     cmpSummary.hidden=true;
     const list=filt(base);
     grid.innerHTML=list.map(card).join("")||`<p style="color:var(--ink-dim)">没有匹配的模组…</p>`;
-    count.textContent=`共 ${list.length} / ${base.length} 个`; return;
+    count.textContent=`共 ${list.length} / ${base.length} 个`;
+    document.getElementById("mod-src").textContent="✅ 分支 "+curBranch+" · 实时"; return;
   }
   const other=await window.__loadMods(cmpBranch);
   const bMap=new Map(base.map(m=>[m.file,m]));

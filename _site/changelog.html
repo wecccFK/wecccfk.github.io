@@ -23,40 +23,14 @@
 
 <div class="phead">
   <h1>更新日志</h1>
-  <p>每个版本都认真打磨 · 自动同步 GitHub Releases <span class="tag teal" id="tl-status">连接中…</span></p>
+  <p>版本数据实时读取自 GitHub Releases · 严格按发布时间排序 <span class="tag teal" id="tl-status">连接中…</span></p>
   <p style="margin-top:8px"><span class="tag green">正式版</span> 来自主分支发布 &nbsp;·&nbsp; <span class="tag red">测试版</span> 来自其他分支（by版本 等），更新更快但可能不稳定</p>
 </div>
 
 <section style="padding-top:10px"><div class="wrap">
   <div class="tl" id="tlbox">
-    <div class="item panel">
-      <details class="relver" data-tag="v1.1.0-by" open><summary>
-        <span class="v">v1.1.0-by</span><span class="d">轻量高帧版 · 2026-12-05</span>
-        <span class="tag red">测试版</span>
-        <a class="dlver" href="https://github.com/benshaokkkkk/MC-CODE/releases/download/v1.1.0-by/chongsheng-gaoji-zhiwang-1.1.0-by.mrpack" download>⬇ 下载此版本</a>
-      </summary>
-      <ul>
-        <li>新增 7 个模组：FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps / Colorwheel / Polymorph</li>
-        <li>Iris 光影与 Create 渲染共存（Colorwheel），官方支持 CR r5.7+</li>
-        <li>清理 5 个已卸载模组的遗留配置</li>
-        <li>关闭 KubeJS 网页服务，安全加固</li>
-        <li>全新 Logo 与横幅，重新打包发布</li>
-      </ul>
-      </details>
-    </div>
-    <div class="item panel">
-      <details class="relver" data-tag="v1.0.0"><summary>
-        <span class="v">v1.0.0</span><span class="d">首发版 · 2026-12-05</span>
-        <span class="tag green">正式版</span>
-        <a class="dlver" href="https://github.com/benshaokkkkk/MC-CODE/releases" target="_blank" rel="noopener">Releases ↗</a>
-      </summary>
-      <ul>
-        <li>46 个模组首发：Create 本体及 15 个附属、性能优化、小地图、JEI、KubeJS</li>
-        <li>Complementary Reimagined r5.10 光影支持</li>
-        <li>2 个 FTB 模组内置，离线可装</li>
-      </ul>
-      </details>
-    </div></div>
+      <p id="tl-loading" style="color:var(--ink-dim);letter-spacing:1px">⏳ 正在从 GitHub 实时读取版本数据…</p>
+  </div>
 </div></section>
 
 <footer>
@@ -69,68 +43,71 @@
 (async()=>{
   const status=document.getElementById("tl-status");
   const box=document.getElementById("tlbox");
-  let rels=null;
-  /* 回退链：GitHub API → 本地 site_data.json → 内置静态时间线 */
+  const TEST_RE=/(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$/i;
+  let rels=null, source="api";
+
+  /* 数据源 1：GitHub API（实时） */
   try{
-    const res=await fetch("https://api.github.com/repos/benshaokkkkk/MC-CODE/releases?per_page=20",
+    const res=await fetch("https://api.github.com/repos/benshaokkkkk/MC-CODE/releases?per_page=30",
       {headers:{Accept:"application/vnd.github+json"}});
-    if(res.ok) rels=await res.json();
+    if(res.ok){ const d=await res.json(); if(Array.isArray(d)&&d.length) rels=d; }
   }catch(e){}
+  /* 数据源 2：site_data.json（构建脚本自动生成，30 分钟内新鲜） */
   if(!rels){
     try{
       const res=await fetch("site_data.json");
       if(res.ok){
         const d=await res.json();
-        rels=(d.releases||[]).map(r=>({tag_name:r.tag,published_at:r.date&&r.date+"T00:00:00Z",
-          prerelease:r.prerelease,draft:false,html_url:r.release_url,body:r.body,
-          assets:r.url?[{name:"pack.mrpack",browser_download_url:r.url,size:0}]:[]}));
-        if(rels.length) document.getElementById("tl-status").textContent="静态数据（预览/离线模式）";
+        if((d.releases||[]).length){
+          rels=d.releases.map(r=>({tag_name:r.tag,published_at:r.date?r.date+"T00:00:00Z":null,
+            prerelease:r.prerelease,draft:false,html_url:r.release_url,body:r.body||"",
+            assets:r.url?[{name:"pack.mrpack",browser_download_url:r.url,size:(r.size||2)*1048576}]:[]}));
+          source="build";
+        }
       }
     }catch(e){}
   }
-  if(!rels) rels=[];
-  {
-    if(rels.length===0) throw new Error("nodata");
-    const md=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;")
-      .replace(/`([^`]*)`/g,"<code>$1</code>")
-      .replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
-      .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
-    /* 约定：main 分支发布的版本 = 正式版；其余（by版本 等分支 tag）= 测试版 */
-    const TEST_RE = /(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$/i;
-    const fetchedTags=new Set(rels.map(r=>r.tag_name));
-    const keep=[...box.querySelectorAll(".item")]
-      .filter(it=>!fetchedTags.has(it.querySelector("details").dataset.tag))
-      .map(it=>it.outerHTML);
-    const first=rels[0].tag_name;
-    box.innerHTML=rels.map((r,idx)=>{
-      const d=(r.published_at||"").slice(0,10);
-      const test=TEST_RE.test(r.tag_name);
-      const badge=test?' <span class="tag red">测试版</span>'
-        :(r.prerelease?' <span class="tag red">预发布</span>':' <span class="tag green">正式版</span>');
-      const asset=(r.assets||[]).find(a=>a.name.endsWith(".mrpack"));
-      const dl=asset
-        ?`<a class="dlver" href="${asset.browser_download_url}" download>⬇ 下载此版本</a>`
-        :`<a class="dlver" href="${r.html_url}" target="_blank" rel="noopener">版本页 ↗</a>`;
-      const items=(r.body||"").split(/\r?\n/)
-        .filter(l=>/^\s*[-*]\s+/.test(l))
-        .map(l=>`<li>${md(l.trim().replace(/^[-*]\s+/,""))}</li>`).join("");
-      return `<div class="item panel">
-        <details class="relver" data-tag="${r.tag_name}"${idx===0?" open":""}><summary>
-          <span class="v">${md(r.tag_name)}</span><span class="d">${d}</span>${badge}${dl}
-        </summary>
-        <ul>${items||"<li>说明见 Release 页 ↗</li>"}</ul>
-        </details></div>`;
-    }).join("")+keep.join("");
-    box.querySelectorAll(".item").forEach((it,i)=>{
-      const det=it.querySelector("details");
-      if(det && i!==0) det.removeAttribute("open");
-    });
-    status.textContent="✅ 实时同步";
-  }catch(e){
-    status.textContent="静态模式（预览环境）";
-    status.className="tag brass";
+
+  if(!rels||!rels.length){
+    document.getElementById("tl-loading").textContent="❌ 暂时无法加载版本数据，请稍后刷新重试";
+    status.textContent="加载失败"; status.className="tag red"; return;
   }
+
+  /* 按发布时间排序（新的在前）；时间一律读取 published_at，无则用 tag 更新时间 */
+  rels.forEach(r=>{ r._t = Date.parse(r.published_at||"") || 0; });
+  rels.sort((a,b)=>b._t-a._t);
+
+  const md=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/`([^`]*)`/g,"<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const fmtDate=t=>{ if(!t) return "—";
+    const d=new Date(t);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+
+  const stableTag=(rels.find(r=>!TEST_RE.test(r.tag_name))||{}).tag_name;
+  box.innerHTML=rels.map((r,idx)=>{
+    const test=TEST_RE.test(r.tag_name);
+    const badge=test?' <span class="tag red">测试版</span>'
+      :(r.prerelease?' <span class="tag red">预发布</span>':' <span class="tag green">正式版</span>');
+    const asset=(r.assets||[]).find(a=>a.name.endsWith(".mrpack"));
+    const dl=asset?`<a class="dlver" href="${asset.browser_download_url}" download>⬇ 下载此版本</a>`
+      :`<a class="dlver" href="${r.html_url}" target="_blank" rel="noopener">版本页 ↗</a>`;
+    const items=(r.body||"").split(/\r?\n/)
+      .filter(l=>/^\s*[-*]\s+/.test(l))
+      .map(l=>`<li>${md(l.trim().replace(/^[-*]\s+/,""))}</li>`).join("");
+    return `<div class="item panel">
+      <details class="relver"${idx===0?" open":""}><summary>
+        <span class="v">${md(r.tag_name)}</span><span class="d">${fmtDate(r.published_at)}</span>${badge}${dl}
+      </summary>
+      <ul>${items||"<li>说明见 Release 页 ↗</li>"}</ul>
+      </details></div>`;
+  }).join("");
+
+  status.textContent = source==="api" ? "✅ 实时同步 · 按发布时间排序" : "构建数据（≤30 分钟）";
+  status.className = source==="api" ? "tag teal" : "tag brass";
 })();
 </script>
+</body></script>
 </body>
 </html>

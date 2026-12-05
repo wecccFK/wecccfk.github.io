@@ -42,7 +42,7 @@
       <ol class="steps">
         <li>下载 <b id="dl-name2">…</b></li>
         <li>把文件<b>直接拖进 PCL2 / HMCL</b> 启动器窗口</li>
-        <li>按提示确认，等待自动下载 44 个模组 → <b>开玩！</b></li>
+        <li>按提示确认，等待模组自动下载 → <b>开玩！</b></li>
       </ol>
       <div style="margin-top:18px">
         <a class="mcbtn" id="dl-url" href="https://github.com/benshaokkkkk/MC-CODE/releases" >⬇ 读取中…</a>
@@ -61,7 +61,7 @@
         <tr><td>发布日期</td><td id="dl-date">读取中…</td></tr>
         <tr><td>前置</td><td>MC 1.21.1 + NeoForge 21.1.268（启动器自动装）</td></tr>
       </table>
-      <p style="margin-top:10px">⚠️ 材质包（零雾构想 / cym PBR / CozyUI）不随包分发，需自行下载放入 <code>resourcepacks/</code>。首次启动自动从 Modrinth 下载 44 个模组；2 个 FTB 模组已内置。</p>
+      <p style="margin-top:10px">⚠️ 材质包（零雾构想 / cym PBR / CozyUI）不随包分发，需自行下载放入 <code>resourcepacks/</code>。首次启动会自动从 Modrinth 下载全部模组；FTB 相关模组已内置。</p>
     </div>
   </div>
 </div></section>
@@ -128,6 +128,7 @@
       const btn=document.getElementById("dl-url");
       btn.href=asset.browser_download_url;
       btn.setAttribute("download","");
+      btn.textContent="⬇ 直接下载 "+r.tag_name;
       document.getElementById("dl-alt").href=r.html_url;
     }else{
       const btn=document.getElementById("dl-url");

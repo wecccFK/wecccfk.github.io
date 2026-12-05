@@ -59,7 +59,7 @@
       if(res.ok){
         const d=await res.json();
         if((d.releases||[]).length){
-          rels=d.releases.map(r=>({tag_name:r.tag,published_at:r.date?r.date+"T00:00:00Z":null,
+          rels=d.releases.map(r=>({tag_name:r.tag,published_at:r.published_at||(r.date?r.date+"T00:00:00Z":null),
             prerelease:r.prerelease,draft:false,html_url:r.release_url,body:r.body||"",
             assets:r.url?[{name:"pack.mrpack",browser_download_url:r.url,size:(r.size||2)*1048576}]:[]}));
           source="build";
@@ -75,7 +75,7 @@
 
   /* 按发布时间排序（新的在前）；时间一律读取 published_at，无则用 tag 更新时间 */
   rels.forEach(r=>{ r._t = Date.parse(r.published_at||"") || 0; });
-  rels.sort((a,b)=>b._t-a._t);
+  rels.sort((a,b)=>b._t-a._t || String(b.created_at||"").localeCompare(String(a.created_at||"")));
 
   const md=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
     .replace(/`([^`]*)`/g,"<code>$1</code>")

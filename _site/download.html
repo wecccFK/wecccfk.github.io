@@ -86,7 +86,7 @@
       const res=await fetch("site_data.json");
       if(res.ok){
         const d=await res.json();
-        rels=(d.releases||[]).map(r=>({tag_name:r.tag,published_at:r.date&&r.date+"T00:00:00Z",
+        rels=(d.releases||[]).map(r=>({tag_name:r.tag,published_at:r.published_at||(r.date&&r.date+"T00:00:00Z"),
           prerelease:r.prerelease,draft:false,html_url:r.release_url,
           body:r.body,assets:r.url?[{name:"pack.mrpack",browser_download_url:r.url,size:(r.size||2)*1048576}]:[]}));
         if(rels.length) document.getElementById("dl-status").textContent="静态数据（预览/离线模式）";
@@ -106,7 +106,8 @@
       const a=(testing.assets||[]).find(x=>x.name.endsWith(".mrpack"));
       document.getElementById("testver").hidden=false;
       document.getElementById("tv-tag").textContent=testing.tag_name;
-      document.getElementById("tv-date").textContent=(testing.published_at||"").slice(0,10)+" 发布";
+      const _fd=t=>{if(!t)return"—";const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+    document.getElementById("tv-date").textContent=_fd(testing.published_at)+" 发布";
       if(a) document.getElementById("tv-url").href=a.browser_download_url;
     }
 
@@ -119,7 +120,7 @@
     if(stable && tvTag.textContent===stable.tag_name){/* 顶栏重复，隐藏测试区 */}
     if(!stable){document.getElementById("testver").hidden=true;}
     document.getElementById("dl-tag").textContent=r.tag_name;
-    document.getElementById("dl-date").textContent=(r.published_at||"").slice(0,10)||"—";
+    document.getElementById("dl-date").textContent=_fd(r.published_at);
     if(asset){
       document.getElementById("dl-name").textContent=asset.name;
       document.getElementById("dl-name2").textContent=asset.name;

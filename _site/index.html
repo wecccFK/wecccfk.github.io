@@ -36,7 +36,7 @@
     <span class="tag red">轻量高帧版</span>
   </div>
   <div class="hero-btns">
-    <a class="mcbtn" id="hero-dl" href="https://github.com/benshaokkkkk/MC-CODE/releases/download/v1.1.0/chongsheng-gaoji-zhiwang-1.1.0.mrpack" download>⬇ 下载正式版 <span id="hero-ver">v1.1.0</span></a>
+    <a class="mcbtn" id="hero-dl" href="https://github.com/benshaokkkkk/MC-CODE/releases/download/v1.1.0/chongsheng-gaoji-zhiwang-1.1.0.mrpack" download>⬇ 下载正式版 <span id="hero-ver"></span></a>
     <a class="mcbtn ghost" href="mods.html">🧩 模组图鉴</a>
     <a class="mcbtn ghost" href="https://github.com/benshaokkkkk/MC-CODE" target="_blank" rel="noopener">GitHub</a>
   </div>
@@ -98,7 +98,7 @@
 
 <section id="download"><div class="wrap">
   <h2 class="sec">下载整合包</h2>
-  <p class="secsub">v1.1.0-by · 轻量高帧版 · 2.0 MB</p>
+  <p class="secsub">版本与文件信息实时读取自 GitHub Releases <span class="tag teal" id="dl-sub">连接中…</span></p>
   <div class="panel rv" style="max-width:760px;margin:0 auto;text-align:center;padding:38px 26px">
     <p style="font-size:15px;color:var(--ink-dim)">标准 .mrpack 格式，拖进启动器就能玩</p>
     <div class="hero-btns" style="margin-top:18px">
@@ -154,14 +154,15 @@ document.getElementById("lightbox").addEventListener("click",function(){this.sty
              const lb=b.parentElement.querySelector("span"); if(lb) lb.textContent=map[id][1]; }
     }
     /* Create 版本徽章：从 manifest 里的机械动力条目名解析 */
-    const createMod=mods.find(m=>/机械动力(?!：)/.test(m.name)&&/create/i.test(m.file))||mods.find(m=>/create/i.test(m.file));
+    const createMod=mods.find(m=>/^create-[0-9].*\.jar$/.test(m.file)&&!/kubejs|flywheel/i.test(m.file));
     if(createMod){
-      const mVer=(createMod.file.match(/-(\d+\.\d+\.\d+)/)||[])[1];
+      const all=(createMod.file.match(/[0-9]+\.[0-9]+\.[0-9]+/g))||[];
+      const mVer=all.length?all[all.length-1]:null;
       const cb=document.getElementById("bg-create"); if(cb&&mVer) cb.textContent="Create "+mVer;
     }
   }
 
-  /* 2) Hero 下载按钮：跟随最新正式版 Release */
+  /* 2) Hero 下载按钮 + 下载区副标题：跟随最新正式版 Release */
   try{
     const res=await fetch("https://api.github.com/repos/benshaokkkkk/MC-CODE/releases?per_page=10");
     if(res.ok){
@@ -172,9 +173,11 @@ document.getElementById("lightbox").addEventListener("click",function(){this.sty
         const btn=document.getElementById("hero-dl"), ver=document.getElementById("hero-ver");
         if(btn&&a){btn.href=a.browser_download_url;btn.setAttribute("download","");}
         if(ver) ver.textContent=stable.tag_name;
+        const sub=document.getElementById("dl-sub");
+        if(sub) sub.textContent=stable.tag_name+" · "+((stable.published_at||"").slice(0,10));
       }
     }
-  }catch(e){/* 全部失败时显示读取中占位 */}
+  }catch(e){/* 全部失败时 hero 按钮回退指向 Releases 页 */}
 })();
 </script>
 </body>

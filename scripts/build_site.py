@@ -69,6 +69,7 @@ def main():
             releases.append({
                 "tag": rel.get("tag_name"),
                 "date": (rel.get("published_at") or "")[:10],
+                "published_at": rel.get("published_at") or "",
                 "prerelease": bool(rel.get("prerelease")),
                 "test": bool(re.search(r"(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$", rel.get("tag_name",""), re.I)) or bool(rel.get("prerelease")),
                 "url": a and a["browser_download_url"],

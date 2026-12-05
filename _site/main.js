@@ -84,7 +84,7 @@ async function loadVersions(){
     try{
       const res=await fetch("site_data.json");
       if(res.ok){ const d=await res.json();
-        VERSIONS=(d.releases||[]).map(r=>({g:"版本",t:r.tag,d:r.date,url:"changelog.html",k:r.tag}));
+        VERSIONS=(d.releases||[]).map(r=>{const dd=r.published_at?new Date(r.published_at):null;const ds=dd?dd.getFullYear()+"-"+String(dd.getMonth()+1).padStart(2,"0")+"-"+String(dd.getDate()).padStart(2,"0"):(r.date||"");return {g:"版本",t:r.tag,d:ds,url:"changelog.html",k:r.tag};});
       }
     }catch(e){}
   }

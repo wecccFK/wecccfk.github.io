@@ -1,0 +1,48 @@
+{
+ "pack": {
+  "name": "重生之搞机之王",
+  "version": "1.1.0",
+  "minecraft": "1.21.1",
+  "neoforge": "21.1.268"
+ },
+ "stats": {
+  "total": 46,
+  "bundled": 2,
+  "perf": 7,
+  "catalog": {
+   "前置库": 11,
+   "机械生态": 18,
+   "FTB 系列": 2,
+   "界面显示": 8,
+   "性能优化": 7
+  }
+ },
+ "release": {
+  "tag": "v1.1.0",
+  "name": "重生之搞机之王 1.1.0 · 正式版",
+  "date": "2026-12-05",
+  "asset": "chongsheng-gaoji-zhiwang-1.1.0.mrpack",
+  "size": 2.0,
+  "url": "https://github.com/benshaokkkkk/MC-CODE/releases/download/v1.1.0/chongsheng-gaoji-zhiwang-1.1.0.mrpack"
+ },
+ "releases": [
+  {
+   "tag": "v1.1.0-by",
+   "date": "2026-12-05",
+   "prerelease": false,
+   "test": true,
+   "url": "https://github.com/benshaokkkkk/MC-CODE/releases/download/v1.1.0-by/chongsheng-gaoji-zhiwang-1.1.0-by.mrpack",
+   "release_url": "https://github.com/benshaokkkkk/MC-CODE/releases/tag/v1.1.0-by",
+   "body": "## 重生之搞机之王 1.1.0-by · 轻量高帧版\n\n以机械动力（Create 6.0.10）为核心的 NeoForge 1.21.1 整合包。本版本在 1.0.0 基础上做性能优化和清理，**不改变玩法**。\n\n### 相比 1.0.0 的改动\n\n- **新增 7 个模组**（NeoForge 1.21.1 正式版，SHA1 已校验）：FerriteCore、ModernFix、Lithium、ImmediatelyFast、Clumps、Colorwheel、Polymorph\n- **Colorwheel** 让 Iris 光影与 Create 的 Flywheel 渲染共存，官方支持 Complementary Reimagined r5.7 及以上，无需额外补丁\n- 清理 5 个已卸载模组遗留配置（Cold Sweat、Thirst Was Taken、Create: Enchantment Industry、Create: Diesel Generators、Create: Factory Logistics）\n- 关闭 KubeJS 网页服务，清空泄露的 auth 密钥\n- 新增整合包 Logo 与横幅\n\n### 安装方法\n\n1. 下载本页附件 `chongsheng-gaoji-zhiwang-1.1.0-by.mrpack`\n2. **直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装\n3. 首次启动会自动从 Modrinth 下载 44 个模组（PCL2 内可切换下载源）\n\n### 说明\n\n- 2 个 FTB 模组（FTB Library 2101.1.40、FTB Ultimine 2101.1.15 连锁破坏）来自 CurseForge，已内置在包内，无需联网下载\n- **材质包不包含在内**：需自行下载放入 `resourcepacks/`（不随整合包分发）\n- 成品包 SHA1：`2feb071bc192c4fb7aaacc9d1792af82cee58145`\n"
+  },
+  {
+   "tag": "v1.1.0",
+   "date": "2026-12-05",
+   "prerelease": false,
+   "test": false,
+   "url": "https://github.com/benshaokkkkk/MC-CODE/releases/download/v1.1.0/chongsheng-gaoji-zhiwang-1.1.0.mrpack",
+   "release_url": "https://github.com/benshaokkkkk/MC-CODE/releases/tag/v1.1.0",
+   "body": "## 重生之搞机之王 1.1.0 · 正式版\n\n以机械动力（Create 6.0.10）为核心的 NeoForge 1.21.1 整合包。与 1.1.0-by（轻量高帧版）内容一致，由主分支打包发布，作为当前推荐使用的稳定版本。\n\n### 包含内容\n\n- 46 个模组：机械动力本体及 15 个附属、性能优化（钠/锂/FerriteCore/ModernFix/ImmediatelyFast/Clumps）、Colorwheel（光影与 Create 渲染兼容）、Polymorph（配方冲突修复）等\n- Minecraft 1.21.1 · NeoForge 21.1.268 · Create 6.0.10\n- 2 个 FTB 模组（FTB Library、FTB Ultimine）已内置，无需联网下载\n\n### 安装方法\n\n1. 下载本页附件 `chongsheng-gaoji-zhiwang-1.1.0.mrpack`\n2. **直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装\n3. 首次启动自动从 Modrinth 下载 44 个模组（启动器内可切换镜像源）\n\n### 说明\n\n- 想尝鲜最快更新？试试测试版 [v1.1.0-by](../../releases/tag/v1.1.0-by)（来自 by版本 分支）\n- **材质包不包含在内**：需自行下载放入 `resourcepacks/`（不随整合包分发）\n- 成品包 SHA1：`0fe60bcbd8cd315eee6533d2c9887b09fe4468d7`\n"
+  }
+ ]
+}

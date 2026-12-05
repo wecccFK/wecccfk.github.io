@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>重生之搞机之王 · NeoForge 1.21.1 Create 整合包</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('rcsk-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');</script>
+</head>
+<body>
+
+<nav><div class="in">
+  <img src="favicon.png" alt=""><b>重生之搞机之王</b>
+  <a class="l" href="index.html">首页</a>
+  <a class="l" href="mods.html">模组图鉴</a>
+  <a class="l" href="changelog.html">更新日志</a>
+  <a class="l" href="download.html">下载</a>
+  <a class="l" href="index.html#faq">FAQ</a>
+  <button class="tbtn" id="searchBtn" title="全局搜索 (Ctrl+K)">🔍</button>
+  <button class="tbtn" id="themeBtn" title="切换深浅主题">☀️</button>
+</div></nav>
+
+<header>
+  <div class="bgimg"></div><div class="veil"></div>
+  <div class="gear g1"><svg viewBox="0 0 100 100" fill="#ffb84d"><path d="M50 18l6 10 12-3 3 12 10 6-6 10 6 10-10 6-3 12-12-3-6 10-6-10-12 3-3-12-10-6 6-10-6-10 10-6 3-12 12 3zM50 34a16 16 0 100 32 16 16 0 000-32zm0 8a8 8 0 110 16 8 8 0 010-16z"/></svg></div>
+  <div class="gear g2"><svg viewBox="0 0 100 100" fill="#ffb84d"><path d="M50 18l6 10 12-3 3 12 10 6-6 10 6 10-10 6-3 12-12-3-6 10-6-10-12 3-3-12-10-6 6-10-6-10 10-6 3-12 12 3zM50 34a16 16 0 100 32 16 16 0 000-32zm0 8a8 8 0 110 16 8 8 0 010-16z"/></svg></div>
+  <img class="logo" src="logo.png" alt="重生之搞机之王">
+  <h1>重生之搞机之王</h1>
+  <div class="slogan">—— 转动齿轮，重启工业时代 ——</div>
+  <div class="badges">
+    <span class="tag brass">Minecraft 1.21.1</span>
+    <span class="tag brass">NeoForge 21.1.268</span>
+    <span class="tag teal">Create 6.0.10</span>
+    <span class="tag green">46 个模组</span>
+    <span class="tag red">轻量高帧版</span>
+  </div>
+  <div class="hero-btns">
+    <a class="mcbtn" id="hero-dl" href="https://github.com/benshaokkkkk/MC-CODE/releases/download/v1.1.0/chongsheng-gaoji-zhiwang-1.1.0.mrpack" download>⬇ 下载正式版 <span id="hero-ver">v1.1.0</span></a>
+    <a class="mcbtn ghost" href="mods.html">🧩 模组图鉴</a>
+    <a class="mcbtn ghost" href="https://github.com/benshaokkkkk/MC-CODE" target="_blank" rel="noopener">GitHub</a>
+  </div>
+  <div class="scrollhint">▼ 向下滚动</div>
+</header>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="stats panel rv">
+    <div class="stat"><b data-n="46">0</b><span>模组总数</span></div>
+    <div class="stat"><b data-n="15">0</b><span>机械动力附属</span></div>
+    <div class="stat"><b data-n="7">0</b><span>性能优化模组</span></div>
+    <div class="stat"><b data-n="2">0</b><span>内置 FTB 模组</span></div>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <h2 class="sec">核心特性</h2>
+  <p class="secsub">为什么选这个包 · 六大理由</p>
+  <div class="feat">
+    <div class="fcard panel rv"><span class="ico">⚙️</span><h3>机械动力全家桶</h3><p>Create 6.0.10 本体 + 15 个精选附属：创意传动、生物科技、龙+、筛子、流体包裹、交易站点……从蒸汽时代一路玩到自动化帝国。</p></div>
+    <div class="fcard panel rv"><span class="ico">🚀</span><h3>轻量高帧</h3><p>钠、锂、FerriteCore、ModernFix、ImmediatelyFast、Clumps 六件套火力全开，中低配机器也能流畅跑满帧。</p></div>
+    <div class="fcard panel rv"><span class="ico">🌅</span><h3>光影无冲突</h3><p>Colorwheel 让 Iris 光影与 Create 的 Flywheel 渲染完美共存，Complementary Reimagined 直接开，无需任何补丁。</p></div>
+    <div class="fcard panel rv"><span class="ico">🖱️</span><h3>拖拽即装</h3><p>标准 .mrpack 格式，拖进 PCL2 / HMCL 启动器窗口，点两下确认就能进存档，新手零门槛。</p></div>
+    <div class="fcard panel rv"><span class="ico">🎨</span><h3>画质储备</h3><p>内置 Colorwheel 与 Iris，配合零雾构想、cym PBR、CozyUI 材质包（自行下载），一键切换电影级画面。</p></div>
+    <div class="fcard panel rv"><span class="ico">🧩</span><h3>持续维护</h3><p>配置逐项调优、遗留垃圾清理、冲突提前修复，每个版本 SHA1 全校验，更新看得见。</p></div>
+  </div>
+</div></section>
+
+<section id="contributors"><div class="wrap">
+  <h2 class="sec">贡献者</h2>
+  <p class="secsub">感谢每一位转动齿轮的人 · 数据来自 GitHub</p>
+  <div class="contrib rv" id="contribGrid"></div>
+  <p id="contribNote" style="text-align:center;color:var(--ink-dim);font-size:12px;margin-top:14px"></p>
+</div></section>
+
+<section id="gallery"><div class="wrap">
+  <h2 class="sec">世界画廊</h2>
+  <p class="secsub">齿轮与蒸汽交织的世界 · 点击放大</p>
+  <div class="gal rv">
+    <figure><img loading="lazy" src="gallery/g1-windmill.jpg" alt="风车日落"><figcaption>风车牧场 · 黄昏</figcaption></figure>
+    <figure><img loading="lazy" src="gallery/g2-gears.jpg" alt="齿轮车间"><figcaption>黄铜车间 · 蒸汽与齿轮</figcaption></figure>
+    <figure><img loading="lazy" src="gallery/g3-train.jpg" alt="蒸汽火车"><figcaption>工业动脉 · 蒸汽列车</figcaption></figure>
+    <figure><img loading="lazy" src="gallery/g4-night.jpg" alt="不夜工厂"><figcaption>不夜城 · 熔炉之夜</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2 class="sec">常见问题</h2>
+  <p class="secsub">FAQ</p>
+  <div class="faq rv">
+    <details open><summary>最低配置要求是多少？</summary><div class="a">建议 4 核 CPU + 8 GB 内存（启动器分配 4~6 GB）。轻量高帧版实测核显也能流畅运行；要开光影与 PBR 材质建议独显。</div></details>
+    <details><summary>光影怎么开？会闪退吗？</summary><div class="a">选项 → 视频设置 → 光影包，装 Complementary Reimagined r5.7 及以上即可。本包已内置 Colorwheel，光影与 Create 的飞轮渲染完全兼容，不会闪退。</div></details>
+    <details><summary>材质包去哪里下载？</summary><div class="a">零雾构想、cym create PBR、CozyUI 为作者分发，不随整合包打包。可在 MC百科/相关发布页下载后放入 instance 的 <code>resourcepacks/</code> 文件夹。</div></details>
+    <details><summary>老版本（1.0.0）的存档能继续玩吗？</summary><div class="a">能。1.1.0-by 不改变玩法与存档结构，仅新增性能模组与清理配置，直接升级即可继续原有存档。</div></details>
+    <details><summary>启动时下载模组很慢？</summary><div class="a">PCL2 设置内可切换 Modrinth 镜像下载源；2 个 FTB 模组已内置在包内，无需联网下载。</div></details>
+    <details><summary>遇到问题去哪反馈？</summary><div class="a">到 GitHub 仓库 <a href="https://github.com/benshaokkkkk/MC-CODE/issues" target="_blank" rel="noopener">Issues</a> 提交反馈，附上启动器日志更容易定位。</div></details>
+  </div>
+</div></section>
+
+<section id="download"><div class="wrap">
+  <h2 class="sec">下载整合包</h2>
+  <p class="secsub">v1.1.0-by · 轻量高帧版 · 2.0 MB</p>
+  <div class="panel rv" style="max-width:760px;margin:0 auto;text-align:center;padding:38px 26px">
+    <p style="font-size:15px;color:var(--ink-dim)">标准 .mrpack 格式，拖进启动器就能玩</p>
+    <div class="hero-btns" style="margin-top:18px">
+      <a class="mcbtn" href="download.html">⬇ 前往下载页</a>
+      <a class="mcbtn ghost" href="changelog.html">📜 更新日志</a>
+    </div>
+  </div>
+</div></section>
+
+<footer>
+  <p><b>重生之搞机之王</b> · by <b>wecccFK</b> &amp; <b>benshaokkkkk</b></p>
+  <p style="margin-top:6px"><a href="https://github.com/benshaokkkkk/MC-CODE" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://github.com/benshaokkkkk/MC-CODE/releases" target="_blank" rel="noopener">全部版本</a> · 以 Create 之名，重启工业浪漫</p>
+</footer>
+
+<div id="lightbox"><img id="lbimg" src="" alt=""></div>
+<script src="main.js" defer></script>
+<script>
+document.querySelectorAll(".gal figure").forEach(f=>f.addEventListener("click",()=>{
+  document.getElementById("lbimg").src=f.querySelector("img").src;
+  document.getElementById("lightbox").style.display="flex";}));
+document.getElementById("lightbox").addEventListener("click",function(){this.style.display="none"});
+
+/* ===== Hero 下载按钮：实时跟随最新正式版 ===== */
+(async()=>{
+  try{
+    const res=await fetch("https://api.github.com/repos/benshaokkkkk/MC-CODE/releases?per_page=10");
+    if(!res.ok) return;
+    const rels=await res.json();
+    const TEST_RE=/(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$/i;
+    const pick=l=>l.find(x=>!x.draft&&(x.assets||[]).some(a=>a.name.endsWith(".mrpack")));
+    const stable=pick(rels.filter(x=>!TEST_RE.test(x.tag_name)&&!x.prerelease));
+    if(stable){
+      const a=stable.assets.find(x=>x.name.endsWith(".mrpack"));
+      const btn=document.getElementById("hero-dl"), ver=document.getElementById("hero-ver");
+      if(btn&&a){btn.href=a.browser_download_url;btn.setAttribute("download","");}
+      if(ver) ver.textContent=stable.tag_name;
+      const sub=document.querySelector(".slogan");
+    }
+  }catch(e){/* 离线回退：静态默认值已是 v1.1.0 */}
+})();
+
+/* ===== 徽章与统计：访问时实时同步 MC-CODE 仓库数据 ===== */
+(async()=>{
+  try{
+    const [manR,packR]=await Promise.all([
+      fetch("https://raw.githubusercontent.com/benshaokkkkk/MC-CODE/main/source/mods.manifest.json"),
+      fetch("https://raw.githubusercontent.com/benshaokkkkk/MC-CODE/main/source/pack.json"),
+    ]);
+    if(!manR.ok||!packR.ok) return;
+    const man=await manR.json(), pack=await packR.json();
+    if(!window.__loadMods) await new Promise(r=>addEventListener("load",r));
+    const mods=await window.__loadMods();
+
+    /* 徽章栏 */
+    const tags=document.querySelectorAll(".badges .tag");
+    const dep=pack.dependencies||{};
+    if(tags[0]) tags[0].textContent="Minecraft "+(dep.minecraft||tags[0].textContent.slice(10));
+    if(tags[1]) tags[1].textContent="NeoForge "+(dep.neoforge||tags[1].textContent.slice(8));
+    if(tags[3]) tags[3].textContent=mods.length+" 个模组";
+
+    /* 统计卡（若数字滚动尚未触发，同步更新 data-n） */
+    const els=document.querySelectorAll(".stat b");
+    const nPerf=mods.filter(m=>m.cat==="性能优化").length;
+    const nEco=mods.filter(m=>m.cat==="机械生态").length;
+    const nBun=mods.filter(m=>m.src==="内置").length;
+    if(els.length===4){
+      const vals=[mods.length, nEco, nPerf, nBun];
+      els.forEach((el,i)=>{el.dataset.n=vals[i]; el.textContent=vals[i];});
+      const labels=document.querySelectorAll(".stat span");
+      if(labels[1]) labels[1].textContent="机械动力及附属";
+    }
+  }catch(e){/* 预览环境无网络：保留静态值 */}
+})();
+</script>
+</body>
+</html>

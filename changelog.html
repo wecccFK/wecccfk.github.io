@@ -30,7 +30,20 @@
 <section style="padding-top:10px"><div class="wrap">
   <div class="tl" id="tlbox">
     <div class="item panel">
-      <details class="relver" data-tag="v1.1.0-by" open><summary>
+      <details class="relver" data-tag="v1.1.0" open><summary>
+        <span class="v">v1.1.0</span><span class="d">正式版 · 2026-12-05</span>
+        <span class="tag green">正式版</span>
+        <a class="dlver" href="https://github.com/benshaokkkkk/MC-CODE/releases/download/v1.1.0/chongsheng-gaoji-zhiwang-1.1.0.mrpack" download>⬇ 下载此版本</a>
+      </summary>
+      <ul>
+        <li>与 1.1.0-by 内容一致，由主分支打包发布，当前推荐使用的稳定版本</li>
+        <li>46 个模组 · Minecraft 1.21.1 · NeoForge 21.1.268 · Create 6.0.10</li>
+        <li>SHA1：0fe60bcbd8cd315eee6533d2c9887b09fe4468d7</li>
+      </ul>
+      </details>
+    </div>
+    <div class="item panel">
+      <details class="relver" data-tag="v1.1.0-by"><summary>
         <span class="v">v1.1.0-by</span><span class="d">轻量高帧版 · 2026-12-05</span>
         <span class="tag red">测试版</span>
         <a class="dlver" href="https://github.com/benshaokkkkk/MC-CODE/releases/download/v1.1.0-by/chongsheng-gaoji-zhiwang-1.1.0-by.mrpack" download>⬇ 下载此版本</a>
@@ -69,12 +82,28 @@
 (async()=>{
   const status=document.getElementById("tl-status");
   const box=document.getElementById("tlbox");
+  let rels=null;
+  /* 回退链：GitHub API → 本地 site_data.json（预览/离线） → 内置静态时间线 */
   try{
     const res=await fetch("https://api.github.com/repos/benshaokkkkk/MC-CODE/releases?per_page=20",
       {headers:{Accept:"application/vnd.github+json"}});
-    if(!res.ok) throw new Error(res.status);
-    const rels=await res.json();
-    if(!Array.isArray(rels)||!rels.length) throw new Error("empty");
+    if(res.ok) rels=await res.json();
+  }catch(e){}
+  if(!rels){
+    try{
+      const res=await fetch("site_data.json");
+      if(res.ok){
+        const d=await res.json();
+        rels=(d.releases||[]).map(r=>({tag_name:r.tag,published_at:r.date&&r.date+"T00:00:00Z",
+          prerelease:r.prerelease,draft:false,html_url:r.release_url,body:r.body,
+          assets:r.url?[{name:"pack.mrpack",browser_download_url:r.url,size:0}]:[]}));
+        if(rels.length) document.getElementById("tl-status").textContent="静态数据（预览/离线模式）";
+      }
+    }catch(e){}
+  }
+  if(!rels) rels=[];
+  {
+    if(rels.length===0) throw new Error("nodata");
     const md=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;")
       .replace(/`([^`]*)`/g,"<code>$1</code>")
       .replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")

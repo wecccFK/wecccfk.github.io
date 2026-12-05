@@ -40,13 +40,13 @@
     <div class="panel rv">
       <h3 style="color:var(--ink-hi);letter-spacing:2px;margin-bottom:6px">三步开玩</h3>
       <ol class="steps">
-        <li>下载 <b id="dl-name2">chongsheng-gaoji-zhiwang-1.1.0-by.mrpack</b></li>
+        <li>下载 <b id="dl-name2">chongsheng-gaoji-zhiwang-1.1.0.mrpack</b></li>
         <li>把文件<b>直接拖进 PCL2 / HMCL</b> 启动器窗口</li>
         <li>按提示确认，等待自动下载 44 个模组 → <b>开玩！</b></li>
       </ol>
       <div style="margin-top:18px">
-        <a class="mcbtn" id="dl-url" href="https://github.com/benshaokkkkk/MC-CODE/releases/download/v1.1.0-by/chongsheng-gaoji-zhiwang-1.1.0-by.mrpack" download>⬇ 直接下载整合包</a>
-        <a class="mcbtn ghost" id="dl-alt" href="https://github.com/benshaokkkkk/MC-CODE/releases/tag/v1.1.0-by" target="_blank" rel="noopener">Releases 页 ↗</a>
+        <a class="mcbtn" id="dl-url" href="https://github.com/benshaokkkkk/MC-CODE/releases/download/v1.1.0/chongsheng-gaoji-zhiwang-1.1.0.mrpack" download>⬇ 直接下载整合包</a>
+        <a class="mcbtn ghost" id="dl-alt" href="https://github.com/benshaokkkkk/MC-CODE/releases/tag/v1.1.0" target="_blank" rel="noopener">Releases 页 ↗</a>
       </div>
       <p style="margin-top:14px;font-size:13px;color:var(--ink-dim)">
         ❓ 安装问题见 <a href="index.html#faq">FAQ</a> · 版本变化见 <a href="changelog.html">更新日志</a></p>
@@ -54,10 +54,10 @@
     <div class="panel dlinfo rv">
       <h3 id="dl-title" style="color:var(--ink-hi);letter-spacing:2px">文件信息</h3>
       <table>
-        <tr><td>版本</td><td id="dl-tag">v1.1.0-by</td></tr>
-        <tr><td>文件名</td><td id="dl-name">chongsheng-gaoji-zhiwang-1.1.0-by.mrpack</td></tr>
+        <tr><td>版本</td><td id="dl-tag">v1.1.0</td></tr>
+        <tr><td>文件名</td><td id="dl-name">chongsheng-gaoji-zhiwang-1.1.0.mrpack</td></tr>
         <tr><td>大小</td><td id="dl-size">2.0 MB</td></tr>
-        <tr><td>SHA1</td><td id="dl-sha1">2feb071bc192c4fb7aaacc9d1792af82cee58145</td></tr>
+        <tr><td>SHA1</td><td id="dl-sha1">0fe60bcbd8cd315eee6533d2c9887b09fe4468d7</td></tr>
         <tr><td>发布日期</td><td id="dl-date">2026-12-05</td></tr>
         <tr><td>前置</td><td>MC 1.21.1 + NeoForge 21.1.268（启动器自动装）</td></tr>
       </table>
@@ -75,10 +75,27 @@
 <script>
 (async()=>{
   const status=document.getElementById("dl-status");
+  let rels=null;
+  /* 回退链：GitHub API → 本地 site_data.json（预览/离线） → 内置静态值 */
   try{
     const res=await fetch("https://api.github.com/repos/benshaokkkkk/MC-CODE/releases?per_page=10");
-    if(!res.ok) throw new Error(res.status);
-    const rels=await res.json();
+    if(res.ok) rels=await res.json();
+  }catch(e){}
+  if(!rels){
+    try{
+      const res=await fetch("site_data.json");
+      if(res.ok){
+        const d=await res.json();
+        rels=(d.releases||[]).map(r=>({tag_name:r.tag,published_at:r.date&&r.date+"T00:00:00Z",
+          prerelease:r.prerelease,draft:false,html_url:r.release_url,
+          body:r.body,assets:r.url?[{name:"pack.mrpack",browser_download_url:r.url,size:(r.size||2)*1048576}]:[]}));
+        if(rels.length) document.getElementById("dl-status").textContent="静态数据（预览/离线模式）";
+      }
+    }catch(e){}
+  }
+  if(!rels) rels=[];
+  {
+    if(rels.length===0) throw new Error("nodata");
     const TEST_RE=/(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$/i;
     const pick=list=>list.find(x=>!x.draft&&(x.assets||[]).some(a=>a.name.endsWith(".mrpack")));
     const stable=pick(rels.filter(x=>!TEST_RE.test(x.tag_name)&&!x.prerelease));

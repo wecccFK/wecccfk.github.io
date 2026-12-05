@@ -4,7 +4,7 @@
 从 benshaokkkkk/MC-CODE 公开仓库拉取 mods.manifest.json / pack.json / 最新 Release，
 生成站点数据文件。GitHub Actions 每 30 分钟调用一次；访客端同时有前端实时拉取兜底。
 """
-import json, pathlib, shutil, urllib.request
+import json, pathlib, shutil, re, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "_site"
@@ -59,8 +59,24 @@ def main():
             "size": asset and round(asset["size"] / 1048576, 1),
             "url": asset and asset["browser_download_url"],
         }
+        releases_all = get_json(f"https://api.github.com/repos/{REPO}/releases?per_page=20")
+        releases = []
+        for rel in releases_all:
+            if rel.get("draft"):
+                continue
+            a = next((x for x in rel.get("assets", []) if x["name"].endswith(".mrpack")), None)
+            releases.append({
+                "tag": rel.get("tag_name"),
+                "date": (rel.get("published_at") or "")[:10],
+                "prerelease": bool(rel.get("prerelease")),
+                "test": bool(re.search(r"(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$", rel.get("tag_name",""), re.I)) or bool(rel.get("prerelease")),
+                "url": a and a["browser_download_url"],
+                "release_url": rel.get("html_url"),
+                "body": rel.get("body") or "",
+            })
     except Exception as e:
         print(f"⚠️ Release API 不可用（{e}）")
+        releases = []
 
     # 2. 组装 _site/ 部署目录（静态文件 + 最新数据）
     if SITE.exists():
@@ -80,6 +96,7 @@ def main():
         "stats": {"total": len(mods), "bundled": sum(1 for m in mods if m["src"] == "内置"),
                   "perf": cats["性能优化"], "catalog": dict(cats)},
         "release": release,
+        "releases": releases,
     }, ensure_ascii=False, indent=1), encoding="utf-8")
 
     print(f"✅ _site 就绪：{len(mods)} 个模组，分类 {dict(cats)}，release={release and release['tag']}")

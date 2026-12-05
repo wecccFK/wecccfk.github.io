@@ -101,9 +101,8 @@
       }
     }catch(e){}
   }
-  if(!rels) rels=[];
-  {
-    if(rels.length===0) throw new Error("nodata");
+  if(!rels||rels.length===0){ /* 两级数据源都失败：保留内置静态时间线/文件信息 */ }
+  try{
     const md=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;")
       .replace(/`([^`]*)`/g,"<code>$1</code>")
       .replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")

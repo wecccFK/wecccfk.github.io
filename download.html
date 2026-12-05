@@ -93,9 +93,8 @@
       }
     }catch(e){}
   }
-  if(!rels) rels=[];
-  {
-    if(rels.length===0) throw new Error("nodata");
+  if(!rels||rels.length===0){ /* 两级数据源都失败：保留内置静态时间线/文件信息 */ }
+  try{
     const TEST_RE=/(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$/i;
     const pick=list=>list.find(x=>!x.draft&&(x.assets||[]).some(a=>a.name.endsWith(".mrpack")));
     const stable=pick(rels.filter(x=>!TEST_RE.test(x.tag_name)&&!x.prerelease));

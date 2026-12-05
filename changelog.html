@@ -47,7 +47,8 @@
     <div class="item panel">
       <details class="relver" data-tag="v1.0.0"><summary>
         <span class="v">v1.0.0</span><span class="d">首发版 · 2026-12-05</span>
-        <a class="dlver" href="https://github.com/benshaokkkkk/MC-CODE/releases/tag/v1.0.0" target="_blank" rel="noopener">⬇ 下载此版本</a>
+        <span class="tag green">正式版</span>
+        <a class="dlver" href="https://github.com/benshaokkkkk/MC-CODE/releases" target="_blank" rel="noopener">Releases ↗</a>
       </summary>
       <ul>
         <li>46 个模组首发：Create 本体及 15 个附属、性能优化、小地图、JEI、KubeJS</li>
@@ -80,7 +81,6 @@
       .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
     /* 约定：main 分支发布的版本 = 正式版；其余（by版本 等分支 tag）= 测试版 */
     const TEST_RE = /(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$/i;
-    const isTest = t => TEST_RE.test(t) || t !== rels.find(x=>!TEST_RE.test(x.tag_name))?.tag_name;
     const fetchedTags=new Set(rels.map(r=>r.tag_name));
     const keep=[...box.querySelectorAll(".item")]
       .filter(it=>!fetchedTags.has(it.querySelector("details").dataset.tag))

@@ -83,26 +83,32 @@ window.__classifyMod = function(m){
   return "机械生态";
 };
 let MODS = null;
-window.__loadMods = async function(){
-  if(MODS !== null) return MODS;
+const __modsCache = {};
+window.__loadMods = async function(branch){
+  branch = branch || "main";
+  if(__modsCache[branch]) return __modsCache[branch];
+  let out = [];
   try{
-    const res = await fetch("https://raw.githubusercontent.com/benshaokkkkk/MC-CODE/main/source/mods.manifest.json");
+    const res = await fetch("https://raw.githubusercontent.com/benshaokkkkk/MC-CODE/refs/heads/"
+      + encodeURIComponent(branch) + "/source/mods.manifest.json");
     if(res.ok){
       const man = await res.json();
-      MODS = (man.mods||[]).map(m => ({
+      out = (man.mods||[]).map(m => ({
         name:m.name, file:(m.file||"").replace("mods/",""),
         src:m.source==="bundled"?"内置":"Modrinth",
         url:m.url||"", cat:__classifyMod({name:m.name,file:m.file}),
       }));
     }
   }catch(e){}
-  if(!MODS || !MODS.length){
+  /* 仅 main 分支失败时回退到本地构建快照 */
+  if(!out.length && branch === "main"){
     try{
       const res = await fetch("mods_data.json");
-      MODS = res.ok ? await res.json() : [];
-    }catch(e){ MODS = []; }
+      out = res.ok ? await res.json() : [];
+    }catch(e){ out = []; }
   }
-  return MODS;
+  __modsCache[branch] = out;
+  return out;
 };
 
 let INDEX = null;

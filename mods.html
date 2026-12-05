@@ -29,6 +29,10 @@
 <section style="padding-top:16px"><div class="wrap">
   <div class="toolrow rv">
     <input id="modsearch" type="text" placeholder="🔍 搜索模组名或文件名…">
+    <span style="color:var(--ink-dim);font-size:13px">分支</span>
+    <select id="branchSel" title="选择要查看的分支"></select>
+    <button class="fbtn" id="cmpBtn" title="与另一分支对比模组差异">🔀 对比</button>
+    <select id="branchSel2" hidden></select>
     <button class="fbtn on" data-c="all">全部</button>
     <button class="fbtn" data-c="机械生态">机械生态</button>
     <button class="fbtn" data-c="性能优化">性能优化</button>
@@ -37,6 +41,7 @@
     <button class="fbtn" data-c="FTB 系列">FTB</button>
     <span id="modcount"></span>
   </div>
+  <div id="cmpSummary" class="cmpsum" hidden></div>
   <div class="mods rv" id="modgrid"></div>
 </div></section>
 
@@ -49,45 +54,101 @@
 <script>
 const grid=document.getElementById("modgrid");
 const count=document.getElementById("modcount");
-let curCat="all";
+const inp=document.getElementById("modsearch");
+const cmpSummary=document.getElementById("cmpSummary");
+let curCat="all", curBranch="main", cmpMode=false;
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
-function render(list){
-  grid.innerHTML=list.map(m=>`
-    <div class="mod panel">
-      <b>${esc(m.name)}</b>
-      <code>${esc(m.file)}</code>
-      <div class="row">
-        <span class="tag ${m.src==="内置"?"green":"teal"}">${esc(m.src)}</span>
-        <span class="tag brass">${esc(m.cat)}</span>
-        ${m.url?`<a href="${m.url}" target="_blank" rel="noopener">来源 ↗</a>`:""}
-      </div>
-    </div>`).join("")||`<p style="color:var(--ink-dim)">没有匹配的模组…</p>`;
-  count.textContent=`共 ${list.length} / 46 个`;
+function card(m){return `
+  <div class="mod panel">
+    <b>${esc(m.name)}</b>
+    <code>${esc(m.file)}</code>
+    <div class="row">
+      <span class="tag ${m.src==="内置"?"green":"teal"}">${esc(m.src)}</span>
+      <span class="tag brass">${esc(m.cat)}</span>
+      ${m.url?`<a href="${m.url}" target="_blank" rel="noopener">来源 ↗</a>`:""}
+    </div>
+  </div>`}
+function filt(list){
+  const q=inp.value.trim().toLowerCase();
+  return list.filter(m=>(curCat==="all"||m.cat===curCat)&&
+    (!q||m.name.toLowerCase().includes(q)||m.file.toLowerCase().includes(q)));
 }
-(async()=>{
-  /* 等待 deferred 的 main.js 就绪（提供 __loadMods） */
-  if(!window.__loadMods) await new Promise(r=>window.addEventListener("load",r));
-  try{
-    const MODS=await window.__loadMods();
-    if(!MODS.length) throw new Error("empty");
-    const q0=new URLSearchParams(location.search).get("q");
-    const inp=document.getElementById("modsearch");
-    if(q0) inp.value=q0;
-    function current(){
-      const q=inp.value.trim().toLowerCase();
-      return MODS.filter(m=>(curCat==="all"||m.cat===curCat)&&
-        (!q||m.name.toLowerCase().includes(q)||m.file.toLowerCase().includes(q)));
-    }
-    inp.addEventListener("input",()=>render(current()));
-    document.querySelectorAll(".fbtn").forEach(b=>b.addEventListener("click",()=>{
-      document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("on"));
-      b.classList.add("on");curCat=b.dataset.c;render(current());
-    }));
-    render(current());
-  }catch(e){
-    grid.innerHTML=`<p style="color:var(--ink-dim)">模组数据加载失败（mods_data.json）</p>`;
+async function refresh(){
+  if(!window.__loadMods) await new Promise(r=>addEventListener("load",r));
+  grid.innerHTML=`<p style="color:var(--ink-dim)">⏳ 加载分支 ${esc(curBranch)} 的模组清单…</p>`;
+  const base=await window.__loadMods(curBranch);
+  if(!base.length){
+    cmpSummary.hidden=true;
+    grid.innerHTML=`<p style="color:var(--ink-dim)">❌ 分支「${esc(curBranch)}」上没有 source/mods.manifest.json，请换一个分支</p>`;
+    count.textContent=""; return;
   }
-})();
+  if(!cmpMode){
+    cmpSummary.hidden=true;
+    const list=filt(base);
+    grid.innerHTML=list.map(card).join("")||`<p style="color:var(--ink-dim)">没有匹配的模组…</p>`;
+    count.textContent=`共 ${list.length} / ${base.length} 个`; return;
+  }
+  const other=await window.__loadMods(cmpBranch);
+  const bMap=new Map(base.map(m=>[m.file,m]));
+  const oMap=new Map(other.map(m=>[m.file,m]));
+  const onlyB=base.filter(m=>!oMap.has(m.file));
+  const onlyO=other.filter(m=>!bMap.has(m.file));
+  const common=base.filter(m=>oMap.has(m.file));
+  cmpSummary.hidden=false;
+  cmpSummary.innerHTML=`
+    <span class="tag brass">基准 ${esc(curBranch)}：${base.length} 个</span>
+    <span class="tag teal">对比 ${esc(cmpBranch)}：${other.length} 个</span>
+    <span class="tag green">两边都有：${common.length}</span>
+    <span class="tag red">仅基准：${onlyB.length}</span>
+    <span class="tag red">仅对比分支：${onlyO.length}</span>
+    <span style="font-size:12px;color:var(--ink-dim)">（差异按模组文件名匹配）</span>`;
+  const sec=(title,hint,list,tagcls)=>`
+    <div class="cmpgrp">${title}<small>${hint}</small></div>
+    <div class="mods">${list.map(card).join("")||`<p style="color:var(--ink-dim)">无</p>`}</div>`;
+  let html2="";
+  html2+=sec(`➖ 只在「${esc(curBranch)}」`,`${onlyB.length} 个`,filt(onlyB),"red");
+  html2+=sec(`➕ 只在「${esc(cmpBranch)}」`,`${onlyO.length} 个`,filt(onlyO),"green");
+  html2+=`<div class="cmpgrp">✅ 两个分支都有<small>${common.length} 个 · 点击展开</small></div>
+    <details class="panel" style="padding:14px"><summary style="cursor:pointer;color:var(--ink-hi)">
+    展开共有模组（${common.length} 个）</summary><div class="mods" style="margin-top:12px">${filt(common).map(card).join("")}</div></details>`;
+  grid.innerHTML=html2;
+  count.textContent=`对比模式：${esc(curBranch)} ↔ ${esc(cmpBranch)}`;
+}
+/* 分支列表：API 拉取，失败回退已知分支 */
+async function initBranches(){
+  let names=["main","by版本"];
+  try{
+    const r=await fetch("https://api.github.com/repos/benshaokkkkk/MC-CODE/branches?per_page=100");
+    if(r.ok){
+      const l=await r.json();
+      names=[...new Set(["main",...l.map(b=>b.name).filter(n=>n!=="gh-pages")])];
+    }
+  }catch(e){}
+  const b1=document.getElementById("branchSel"), b2=document.getElementById("branchSel2");
+  b1.innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}${n==="main"?"（正式）":""}</option>`).join("");
+  b2.innerHTML=names.filter(n=>n!=="main").map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("")||`<option value="by版本">by版本</option>`;
+  const q=new URLSearchParams(location.search);
+  if(q.get("branch")&&names.includes(q.get("branch"))) curBranch=q.get("branch");
+  b1.value=curBranch;
+  b2.value=[...b2.options].some(o=>o.value==="by版本")?"by版本":(b2.options[0]?.value||"by版本");
+  refresh();
+}
+inp.addEventListener("input",()=>refresh());
+document.querySelectorAll(".fbtn[data-c]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".fbtn[data-c]").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");curCat=b.dataset.c;refresh();
+}));
+document.getElementById("branchSel").addEventListener("change",e=>{curBranch=e.target.value;refresh()});
+document.getElementById("branchSel2").addEventListener("change",e=>{cmpBranch=e.target.value;if(cmpMode)refresh()});
+let cmpBranch="by版本";
+document.getElementById("cmpBtn").addEventListener("click",e=>{
+  cmpMode=!cmpMode;
+  e.target.classList.toggle("on",cmpMode);
+  document.getElementById("branchSel2").hidden=!cmpMode;
+  if(cmpMode) cmpBranch=document.getElementById("branchSel2").value;
+  refresh();
+});
+initBranches();
 </script>
 </body>
 </html>

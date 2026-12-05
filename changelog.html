@@ -24,25 +24,38 @@
 <div class="phead">
   <h1>更新日志</h1>
   <p>每个版本都认真打磨 · 自动同步 GitHub Releases <span class="tag teal" id="tl-status">连接中…</span></p>
+  <p style="margin-top:8px"><span class="tag green">正式版</span> 来自主分支发布 &nbsp;·&nbsp; <span class="tag red">测试版</span> 来自其他分支（by版本 等），更新更快但可能不稳定</p>
 </div>
 
 <section style="padding-top:10px"><div class="wrap">
   <div class="tl" id="tlbox">
-    <div class="item panel"><span class="v">v1.1.0-by</span><span class="d">轻量高帧版 · 2026-12-05</span>
+    <div class="item panel">
+      <details class="relver" data-tag="v1.1.0-by" open><summary>
+        <span class="v">v1.1.0-by</span><span class="d">轻量高帧版 · 2026-12-05</span>
+        <span class="tag red">测试版</span>
+        <a class="dlver" href="https://github.com/benshaokkkkk/MC-CODE/releases/download/v1.1.0-by/chongsheng-gaoji-zhiwang-1.1.0-by.mrpack" download>⬇ 下载此版本</a>
+      </summary>
       <ul>
         <li>新增 7 个模组：FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps / Colorwheel / Polymorph</li>
         <li>Iris 光影与 Create 渲染共存（Colorwheel），官方支持 CR r5.7+</li>
         <li>清理 5 个已卸载模组的遗留配置</li>
         <li>关闭 KubeJS 网页服务，安全加固</li>
         <li>全新 Logo 与横幅，重新打包发布</li>
-      </ul></div>
-    <div class="item panel"><span class="v">v1.0.0</span><span class="d">首发版 · 2026-12-05</span>
+      </ul>
+      </details>
+    </div>
+    <div class="item panel">
+      <details class="relver" data-tag="v1.0.0"><summary>
+        <span class="v">v1.0.0</span><span class="d">首发版 · 2026-12-05</span>
+        <a class="dlver" href="https://github.com/benshaokkkkk/MC-CODE/releases/tag/v1.0.0" target="_blank" rel="noopener">⬇ 下载此版本</a>
+      </summary>
       <ul>
         <li>46 个模组首发：Create 本体及 15 个附属、性能优化、小地图、JEI、KubeJS</li>
         <li>Complementary Reimagined r5.10 光影支持</li>
         <li>2 个 FTB 模组内置，离线可装</li>
-      </ul></div>
-  </div>
+      </ul>
+      </details>
+    </div></div>
 </div></section>
 
 <footer>
@@ -65,19 +78,37 @@
       .replace(/`([^`]*)`/g,"<code>$1</code>")
       .replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
       .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+    /* 约定：main 分支发布的版本 = 正式版；其余（by版本 等分支 tag）= 测试版 */
+    const TEST_RE = /(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$/i;
+    const isTest = t => TEST_RE.test(t) || t !== rels.find(x=>!TEST_RE.test(x.tag_name))?.tag_name;
     const fetchedTags=new Set(rels.map(r=>r.tag_name));
     const keep=[...box.querySelectorAll(".item")]
-      .filter(it=>!fetchedTags.has(it.querySelector(".v").textContent.trim()))
+      .filter(it=>!fetchedTags.has(it.querySelector("details").dataset.tag))
       .map(it=>it.outerHTML);
-    box.innerHTML=rels.map(r=>{
+    const first=rels[0].tag_name;
+    box.innerHTML=rels.map((r,idx)=>{
       const d=(r.published_at||"").slice(0,10);
-      const badge=r.prerelease?' <span class="tag red">预发布</span>':"";
+      const test=TEST_RE.test(r.tag_name);
+      const badge=test?' <span class="tag red">测试版</span>'
+        :(r.prerelease?' <span class="tag red">预发布</span>':' <span class="tag green">正式版</span>');
+      const asset=(r.assets||[]).find(a=>a.name.endsWith(".mrpack"));
+      const dl=asset
+        ?`<a class="dlver" href="${asset.browser_download_url}" download>⬇ 下载此版本</a>`
+        :`<a class="dlver" href="${r.html_url}" target="_blank" rel="noopener">版本页 ↗</a>`;
       const items=(r.body||"").split(/\r?\n/)
         .filter(l=>/^\s*[-*]\s+/.test(l))
         .map(l=>`<li>${md(l.trim().replace(/^[-*]\s+/,""))}</li>`).join("");
-      return `<div class="item panel"><span class="v">${md(r.tag_name)}</span><span class="d">${d}</span>${badge}
-        <ul>${items||"<li>说明见 Release 页 ↗</li>"}</ul></div>`;
+      return `<div class="item panel">
+        <details class="relver" data-tag="${r.tag_name}"${idx===0?" open":""}><summary>
+          <span class="v">${md(r.tag_name)}</span><span class="d">${d}</span>${badge}${dl}
+        </summary>
+        <ul>${items||"<li>说明见 Release 页 ↗</li>"}</ul>
+        </details></div>`;
     }).join("")+keep.join("");
+    box.querySelectorAll(".item").forEach((it,i)=>{
+      const det=it.querySelector("details");
+      if(det && i!==0) det.removeAttribute("open");
+    });
     status.textContent="✅ 实时同步";
   }catch(e){
     status.textContent="静态模式（预览环境）";

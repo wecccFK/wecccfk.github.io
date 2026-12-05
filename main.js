@@ -1,0 +1,241 @@
+/* ===== 共享脚本：主题切换（方块扩张）· 全局搜索 · 贡献者 · 滚动动效 ===== */
+(function(){
+"use strict";
+const REPO = "benshaokkkkk/MC-CODE";
+const THEME_KEY = "rcsk-theme";
+
+/* ---------- 主题 ---------- */
+window.__applyTheme = function(t){
+  document.documentElement.dataset.theme = t;
+  try{ localStorage.setItem(THEME_KEY, t); }catch(e){}
+  const btn = document.getElementById("themeBtn");
+  if(btn) btn.textContent = t === "dark" ? "☀️" : "🌙";
+};
+window.__applyTheme(document.documentElement.dataset.theme || "dark");
+
+function pixelAvatar(letter){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect width="50" height="50" fill="#8a5a20"/><text x="25" y="34" font-size="24" font-family="monospace" font-weight="bold" fill="#fff" text-anchor="middle">${letter}</text></svg>`;
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+}
+window.__pixelAvatar = pixelAvatar;
+
+/* 方块扩张式切换 */
+function blockySwitch(x, y){
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ __applyTheme(next); return; }
+  const bg = next === "light" ? "#f3e7c9" : "#1c1610";
+  const accent = next === "light" ? "#e2701a" : "#ffb84d";
+  const cell = 54;
+  const cols = Math.ceil(innerWidth / cell), rows = Math.ceil(innerHeight / cell);
+  const ov = document.createElement("div");
+  ov.id = "themeReveal";
+  ov.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  ov.style.gridTemplateRows = `repeat(${rows},1fr)`;
+  const maxD = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) || 1;
+  const frag = document.createDocumentFragment();
+  for(let r = 0; r < rows; r++) for(let c = 0; c < cols; c++){
+    const d = document.createElement("div");
+    const cx = c * cell + cell / 2, cy = r * cell + cell / 2;
+    d.style.transitionDelay = `${Math.round(Math.hypot(cx - x, cy - y) / maxD * 400)}ms`;
+    d.style.background = (r + c) % 2 === 0 ? bg : accent;
+    frag.appendChild(d);
+  }
+  ov.appendChild(frag);
+  document.body.appendChild(ov);
+  requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("go")));
+  setTimeout(() => {
+    __applyTheme(next);
+    ov.classList.add("fade");
+    setTimeout(() => ov.remove(), 620);
+  }, 690);
+}
+document.getElementById("themeBtn")?.addEventListener("click", e =>
+  blockySwitch(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2));
+
+/* ---------- 全局搜索 ---------- */
+const PAGES = [
+  {g:"页面", t:"首页", d:"特性 · 画廊 · FAQ", url:"index.html", k:"home 首页 主页 特性 画廊"},
+  {g:"页面", t:"模组图鉴", d:"46 个模组浏览与筛选", url:"mods.html", k:"mods 模组 图鉴 列表 机械"},
+  {g:"页面", t:"更新日志", d:"版本历史 · 自动同步 Releases", url:"changelog.html", k:"changelog 更新 日志 版本 release"},
+  {g:"页面", t:"下载整合包", d:"mrpack 下载 · 安装教程", url:"download.html", k:"download 下载 安装 mrpack PCL2 HMCL"},
+  {g:"页面", t:"常见问题 FAQ", d:"配置 · 光影 · 材质包 · 存档", url:"index.html#faq", k:"faq 问题 帮助 配置 光影 材质包 存档"},
+];
+const FAQ = [
+  {t:"最低配置要求是多少？", d:"建议 4 核 + 8GB 内存，核显也能流畅运行", url:"index.html#faq"},
+  {t:"光影怎么开？会闪退吗？", d:"内置 Colorwheel，光影与 Create 渲染完全兼容", url:"index.html#faq"},
+  {t:"材质包去哪里下载？", d:"零雾构想 / cym PBR / CozyUI 需自行下载", url:"index.html#faq"},
+  {t:"1.0.0 的存档能继续玩吗？", d:"能，1.1.0-by 不改变玩法与存档结构", url:"index.html#faq"},
+  {t:"启动时下载模组很慢？", d:"PCL2 可切换 Modrinth 镜像下载源", url:"index.html#faq"},
+  {t:"遇到问题去哪反馈？", d:"GitHub 仓库 Issues 提交反馈", url:"index.html#faq"},
+].map(x => ({g:"FAQ", url:x.url, k:"", ...x}));
+const VERSIONS = [
+  {g:"版本", t:"v1.1.0-by", d:"轻量高帧版 · 2026-12-05", url:"changelog.html", k:"1.1.0 by 轻量 高帧"},
+  {g:"版本", t:"v1.0.0", d:"首发版 · 2026-12-05", url:"changelog.html", k:"1.0.0 首发"},
+];
+
+/* ---------- 模组数据：实时拉取 MC-CODE 仓库清单，失败回退本地快照 ---------- */
+window.__classifyMod = function(m){
+  const n = (m.name||"") + (m.file||"");
+  if(/钠|锂|FerriteCore|ModernFix|Lithium|ImmediatelyFast|Clumps|实体渲染|Sodium/i.test(n)) return "性能优化";
+  if(/JEI|小地图|世界地图|苹果皮|键位冲突|输入法|鼠标手势|玉|Jade|Cozy|渲染机制优化|transition/i.test(n)) return "界面显示";
+  if(/FTB|ftb/.test(n)) return "FTB 系列";
+  if(/architectury|cloth|curios|kotlin|KotlinForForge|mezz|Searchables|犀牛|Rhino|kubejs|KubeJS|Flywheel|flywheel|ponder|Ponder|Polymorph|配方多态|Colorwheel|色轮/i.test(n)) return "前置库";
+  return "机械生态";
+};
+let MODS = null;
+window.__loadMods = async function(){
+  if(MODS !== null) return MODS;
+  try{
+    const res = await fetch("https://raw.githubusercontent.com/benshaokkkkk/MC-CODE/main/source/mods.manifest.json");
+    if(res.ok){
+      const man = await res.json();
+      MODS = (man.mods||[]).map(m => ({
+        name:m.name, file:(m.file||"").replace("mods/",""),
+        src:m.source==="bundled"?"内置":"Modrinth",
+        url:m.url||"", cat:__classifyMod({name:m.name,file:m.file}),
+      }));
+    }
+  }catch(e){}
+  if(!MODS || !MODS.length){
+    try{
+      const res = await fetch("mods_data.json");
+      MODS = res.ok ? await res.json() : [];
+    }catch(e){ MODS = []; }
+  }
+  return MODS;
+};
+
+let INDEX = null;
+async function buildIndex(){
+  if(INDEX) return INDEX;
+  const mods = await loadMods();
+  INDEX = [
+    ...PAGES,
+    ...FAQ,
+    ...VERSIONS,
+    ...mods.map(m => ({g:"模组", t:m.name, d:m.file, k:(m.cat||"")+" "+(m.src||""),
+      url:"mods.html?q=" + encodeURIComponent(m.name)})),
+  ];
+  return INDEX;
+}
+
+const ov = document.createElement("div");
+ov.id = "searchOverlay"; ov.hidden = true;
+ov.innerHTML = `<div id="searchPanel" class="panel">
+  <div style="display:flex;gap:10px;align-items:center">
+    <input id="searchInput" placeholder="搜索模组 / 页面 / FAQ / 版本…" autocomplete="off">
+    <button class="fbtn" id="searchClose">✕</button>
+  </div>
+  <div id="searchResults"></div>
+  <div class="srchhint">↑↓ 选择 · Enter 跳转 · Esc 关闭 · Ctrl+K 呼出</div>
+</div>`;
+document.body.appendChild(ov);
+
+const input = ov.querySelector("#searchInput");
+const box = ov.querySelector("#searchResults");
+let items = [], sel = 0, shown = [];
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function render(q){
+  const s = q.trim().toLowerCase();
+  shown = s ? items.filter(it =>
+    (it.t + " " + (it.d||"") + " " + (it.k||"")).toLowerCase().includes(s)).slice(0, 24) : [];
+  if(!s){ box.innerHTML = `<p class="srchhint">输入关键词开始搜索，支持 模组名 / 页面 / FAQ / 版本号</p>`; return; }
+  let html = "", lastG = null;
+  shown.forEach((it, i) => {
+    if(it.g !== lastG){ html += `<div class="sgroup">${it.g}</div>`; lastG = it.g; }
+    html += `<a class="sres${i === sel ? " sel" : ""}" href="${it.url}" data-i="${i}">
+      <span class="t">${esc(it.t)}</span><span class="d">${esc(it.d||"")}</span></a>`;
+  });
+  box.innerHTML = html || `<p class="srchhint">没有匹配的结果…</p>`;
+}
+async function openSearch(){
+  ov.hidden = false;
+  input.value = ""; sel = 0; shown = [];
+  items = await buildIndex();
+  render(""); input.focus();
+}
+function closeSearch(){ ov.hidden = true; }
+function move(d){
+  if(!shown.length) return;
+  sel = (sel + d + shown.length) % shown.length;
+  render(input.value);
+  box.querySelector(".sel")?.scrollIntoView({block:"nearest"});
+}
+document.getElementById("searchBtn")?.addEventListener("click", openSearch);
+ov.querySelector("#searchClose").addEventListener("click", closeSearch);
+ov.addEventListener("click", e => { if(e.target === ov) closeSearch(); });
+input.addEventListener("input", () => { sel = 0; render(input.value); });
+input.addEventListener("keydown", e => {
+  if(e.key === "ArrowDown"){ e.preventDefault(); move(1); }
+  else if(e.key === "ArrowUp"){ e.preventDefault(); move(-1); }
+  else if(e.key === "Enter"){
+    const it = shown[sel]; if(it) location.href = it.url;
+  }
+});
+document.addEventListener("keydown", e => {
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); ov.hidden ? openSearch() : closeSearch(); }
+  else if(e.key === "Escape" && !ov.hidden) closeSearch();
+  else if(e.key === "/" && ov.hidden && !e.target.matches("input,textarea")){ e.preventDefault(); openSearch(); }
+});
+
+/* ---------- 贡献者（仅首页） ---------- */
+const cgrid = document.getElementById("contribGrid");
+if(cgrid){
+  const FALLBACK = [
+    {login:"wecccFK", sub:"HUke · 整合包源码与发布", url:"https://github.com/wecccFK",
+     avatar:"https://avatars.githubusercontent.com/u/177392384?v=4"},
+    {login:"benshaokkkkk", sub:"仓库所有者 · 配置调优", url:"https://github.com/benshaokkkkk",
+     avatar:"https://avatars.githubusercontent.com/u/168234660?v=4"},
+    {login:"AI Assistant", sub:"特邀 · by版本 性能优化", url:null, avatar:null},
+  ];
+  function renderContrib(list, live){
+    cgrid.innerHTML = list.map(c => {
+      const inner = c.avatar
+        ? `<img src="${c.avatar}" alt="" onerror="this.outerHTML=__pixelAvatar('${esc(c.login[0].toUpperCase())}')">`
+        : `<span class="cavatar">${esc(c.login[0].toUpperCase())}</span>`;
+      const extra = c.contributions ? `<small>${c.contributions} 次提交</small>` : "";
+      return `<a class="ccard panel" ${c.url ? `href="${c.url}" target="_blank" rel="noopener"` : ""}>
+        ${inner}<span><b>${esc(c.login)}</b><small>${esc(c.sub)}</small>${extra}</span></a>`;
+    }).join("");
+    document.getElementById("contribNote").textContent = live
+      ? "✅ 实时同步自 GitHub Contributors API" : "静态列表（预览环境无外网，部署后自动实时同步）";
+  }
+  renderContrib(FALLBACK, false);
+  fetch(`https://api.github.com/repos/${REPO}/contributors?per_page=50`)
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(list => {
+      if(!Array.isArray(list) || !list.length) throw 0;
+      renderContrib(list.map(c => ({
+        login:c.login, url:c.html_url, avatar:c.avatar_url, contributions:c.contributions,
+        sub: c.login === "wecccFK" ? "HUke · 整合包源码与发布" : "仓库贡献者",
+      })), true);
+    }).catch(() => {});
+}
+
+/* ---------- 滚动浮现 ---------- */
+const io2 = new IntersectionObserver(es => es.forEach(e => {
+  if(e.isIntersecting){ e.target.classList.add("show"); io2.unobserve(e.target); }
+}), {threshold:.12});
+document.querySelectorAll(".rv").forEach(el => io2.observe(el));
+
+/* ---------- 数字滚动（首页统计） ---------- */
+const io1 = new IntersectionObserver(es => es.forEach(e => {
+  if(!e.isIntersecting) return; io1.unobserve(e.target);
+  const el = e.target, n = +el.dataset.n, t0 = performance.now();
+  (function tick(t){
+    const p = Math.min((t - t0) / 900, 1);
+    el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3)));
+    if(p < 1) requestAnimationFrame(tick);
+  })(t0);
+}), {threshold:.6});
+document.querySelectorAll(".stat b").forEach(el => io1.observe(el));
+
+/* ---------- 导航高亮 ---------- */
+const here = location.pathname.split("/").pop() || "index.html";
+document.querySelectorAll("nav a.l").forEach(a => {
+  const href = a.getAttribute("href");
+  const p = href.split("#")[0];
+  if(p && p === here && !href.includes("#")) a.classList.add("on");
+});
+})();

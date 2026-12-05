@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>更新日志 · 重生之搞机之王</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('rcsk-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');</script>
+</head>
+<body>
+
+<nav><div class="in">
+  <img src="favicon.png" alt=""><b>重生之搞机之王</b>
+  <a class="l" href="index.html">首页</a>
+  <a class="l" href="mods.html">模组图鉴</a>
+  <a class="l" href="changelog.html">更新日志</a>
+  <a class="l" href="download.html">下载</a>
+  <a class="l" href="index.html#faq">FAQ</a>
+  <button class="tbtn" id="searchBtn" title="全局搜索 (Ctrl+K)">🔍</button>
+  <button class="tbtn" id="themeBtn" title="切换深浅主题">☀️</button>
+</div></nav>
+
+<div class="phead">
+  <h1>更新日志</h1>
+  <p>每个版本都认真打磨 · 自动同步 GitHub Releases <span class="tag teal" id="tl-status">连接中…</span></p>
+</div>
+
+<section style="padding-top:10px"><div class="wrap">
+  <div class="tl" id="tlbox">
+    <div class="item panel"><span class="v">v1.1.0-by</span><span class="d">轻量高帧版 · 2026-12-05</span>
+      <ul>
+        <li>新增 7 个模组：FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps / Colorwheel / Polymorph</li>
+        <li>Iris 光影与 Create 渲染共存（Colorwheel），官方支持 CR r5.7+</li>
+        <li>清理 5 个已卸载模组的遗留配置</li>
+        <li>关闭 KubeJS 网页服务，安全加固</li>
+        <li>全新 Logo 与横幅，重新打包发布</li>
+      </ul></div>
+    <div class="item panel"><span class="v">v1.0.0</span><span class="d">首发版 · 2026-12-05</span>
+      <ul>
+        <li>46 个模组首发：Create 本体及 15 个附属、性能优化、小地图、JEI、KubeJS</li>
+        <li>Complementary Reimagined r5.10 光影支持</li>
+        <li>2 个 FTB 模组内置，离线可装</li>
+      </ul></div>
+  </div>
+</div></section>
+
+<footer>
+  <p><b>重生之搞机之王</b> · by <b>wecccFK</b> &amp; <b>benshaokkkkk</b></p>
+  <p style="margin-top:6px"><a href="https://github.com/benshaokkkkk/MC-CODE/releases" target="_blank" rel="noopener">GitHub Releases</a> · 以 Create 之名，重启工业浪漫</p>
+</footer>
+
+<script src="main.js" defer></script>
+<script>
+(async()=>{
+  const status=document.getElementById("tl-status");
+  const box=document.getElementById("tlbox");
+  try{
+    const res=await fetch("https://api.github.com/repos/benshaokkkkk/MC-CODE/releases?per_page=20",
+      {headers:{Accept:"application/vnd.github+json"}});
+    if(!res.ok) throw new Error(res.status);
+    const rels=await res.json();
+    if(!Array.isArray(rels)||!rels.length) throw new Error("empty");
+    const md=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/`([^`]*)`/g,"<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+    const fetchedTags=new Set(rels.map(r=>r.tag_name));
+    const keep=[...box.querySelectorAll(".item")]
+      .filter(it=>!fetchedTags.has(it.querySelector(".v").textContent.trim()))
+      .map(it=>it.outerHTML);
+    box.innerHTML=rels.map(r=>{
+      const d=(r.published_at||"").slice(0,10);
+      const badge=r.prerelease?' <span class="tag red">预发布</span>':"";
+      const items=(r.body||"").split(/\r?\n/)
+        .filter(l=>/^\s*[-*]\s+/.test(l))
+        .map(l=>`<li>${md(l.trim().replace(/^[-*]\s+/,""))}</li>`).join("");
+      return `<div class="item panel"><span class="v">${md(r.tag_name)}</span><span class="d">${d}</span>${badge}
+        <ul>${items||"<li>说明见 Release 页 ↗</li>"}</ul></div>`;
+    }).join("")+keep.join("");
+    status.textContent="✅ 实时同步";
+  }catch(e){
+    status.textContent="静态模式（预览环境）";
+    status.className="tag brass";
+  }
+})();
+</script>
+</body>
+</html>

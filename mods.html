@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模组图鉴 · 重生之搞机之王</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('rcsk-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');</script>
+</head>
+<body>
+
+<nav><div class="in">
+  <img src="favicon.png" alt=""><b>重生之搞机之王</b>
+  <a class="l" href="index.html">首页</a>
+  <a class="l" href="mods.html">模组图鉴</a>
+  <a class="l" href="changelog.html">更新日志</a>
+  <a class="l" href="download.html">下载</a>
+  <a class="l" href="index.html#faq">FAQ</a>
+  <button class="tbtn" id="searchBtn" title="全局搜索 (Ctrl+K)">🔍</button>
+  <button class="tbtn" id="themeBtn" title="切换深浅主题">☀️</button>
+</div></nav>
+
+<div class="phead">
+  <h1>模组图鉴</h1>
+  <p>46 个模组 · 数据来自 mods.manifest.json · 支持搜索与分类筛选</p>
+</div>
+
+<section style="padding-top:16px"><div class="wrap">
+  <div class="toolrow rv">
+    <input id="modsearch" type="text" placeholder="🔍 搜索模组名或文件名…">
+    <button class="fbtn on" data-c="all">全部</button>
+    <button class="fbtn" data-c="机械生态">机械生态</button>
+    <button class="fbtn" data-c="性能优化">性能优化</button>
+    <button class="fbtn" data-c="界面显示">界面显示</button>
+    <button class="fbtn" data-c="前置库">前置库</button>
+    <button class="fbtn" data-c="FTB 系列">FTB</button>
+    <span id="modcount"></span>
+  </div>
+  <div class="mods rv" id="modgrid"></div>
+</div></section>
+
+<footer>
+  <p><b>重生之搞机之王</b> · by <b>wecccFK</b> &amp; <b>benshaokkkkk</b></p>
+  <p style="margin-top:6px"><a href="https://github.com/benshaokkkkk/MC-CODE" target="_blank" rel="noopener">GitHub 仓库</a> · 以 Create 之名，重启工业浪漫</p>
+</footer>
+
+<script src="main.js" defer></script>
+<script>
+const grid=document.getElementById("modgrid");
+const count=document.getElementById("modcount");
+let curCat="all";
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function render(list){
+  grid.innerHTML=list.map(m=>`
+    <div class="mod panel">
+      <b>${esc(m.name)}</b>
+      <code>${esc(m.file)}</code>
+      <div class="row">
+        <span class="tag ${m.src==="内置"?"green":"teal"}">${esc(m.src)}</span>
+        <span class="tag brass">${esc(m.cat)}</span>
+        ${m.url?`<a href="${m.url}" target="_blank" rel="noopener">来源 ↗</a>`:""}
+      </div>
+    </div>`).join("")||`<p style="color:var(--ink-dim)">没有匹配的模组…</p>`;
+  count.textContent=`共 ${list.length} / 46 个`;
+}
+(async()=>{
+  /* 等待 deferred 的 main.js 就绪（提供 __loadMods） */
+  if(!window.__loadMods) await new Promise(r=>window.addEventListener("load",r));
+  try{
+    const MODS=await window.__loadMods();
+    if(!MODS.length) throw new Error("empty");
+    const q0=new URLSearchParams(location.search).get("q");
+    const inp=document.getElementById("modsearch");
+    if(q0) inp.value=q0;
+    function current(){
+      const q=inp.value.trim().toLowerCase();
+      return MODS.filter(m=>(curCat==="all"||m.cat===curCat)&&
+        (!q||m.name.toLowerCase().includes(q)||m.file.toLowerCase().includes(q)));
+    }
+    inp.addEventListener("input",()=>render(current()));
+    document.querySelectorAll(".fbtn").forEach(b=>b.addEventListener("click",()=>{
+      document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on");curCat=b.dataset.c;render(current());
+    }));
+    render(current());
+  }catch(e){
+    grid.innerHTML=`<p style="color:var(--ink-dim)">模组数据加载失败（mods_data.json）</p>`;
+  }
+})();
+</script>
+</body>
+</html>

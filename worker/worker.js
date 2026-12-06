@@ -69,6 +69,7 @@ async function buildContext() {
     mods.length ? `- 模组共 ${mods.length} 个（${Object.entries(cats).map(([k, v]) => `${k} ${v} 个`).join("，")}）` : "- 模组数据此刻获取失败（显示 0 个）",
     mods.length ? `- 代表模组: ${keyMods}` : "",
     "- 官网页面（回答相关问题时优先给出这些链接，会渲染成按钮）：模组图鉴 https://wecccfk.github.io/mods.html（完整模组列表+搜索筛选+分支对比）｜下载页 https://wecccfk.github.io/download.html｜更新日志 https://wecccfk.github.io/changelog.html",
+    "- 大陆访客加速镜像（内容实时同步，访问更快）：https://mc.web-tools.top （两个域名内容完全相同）",
     "- 铁律：模组数据缺失或被问到完整清单时，绝不编造模组名/数量，回答『完整实时列表在模组图鉴页』并给出 https://wecccfk.github.io/mods.html 即可",
     "- 材质包（零雾构想 / cym PBR / CozyUI）不随包分发，需自行下载放入 resourcepacks/",
     "- 启动器: PCL2 / HMCL 导入 .mrpack 即可，首次启动自动联网下载模组（FTB 相关模组已内置）",

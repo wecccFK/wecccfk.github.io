@@ -307,6 +307,7 @@ const CHAT_URL = "https://chat.web-tools.top"; /* packmate Worker（Cloudflare�
     if(/wecccfk\.github\.io\/download\.html/i.test(u)) return "下载页 ↗";
     if(/wecccfk\.github\.io\/changelog\.html/i.test(u)) return "更新日志 ↗";
     if(/^https:\/\/wecccfk\.github\.io\/?$/i.test(u)) return "官网首页 ↗";
+    if(/mc\.web-tools\.top/i.test(u)) return "官网镜像 ↗";
     if(/github\.com\/[^/]+\/[^/]+\/releases/i.test(u)) return "Releases 页 ↗";
     if(/github\.com\/[^/]+\/[^/]+\/issues/i.test(u)) return "去 Issues 反馈 ↗";
     if(/space\.bilibili\.com/i.test(u)) return "B站主页 ↗";

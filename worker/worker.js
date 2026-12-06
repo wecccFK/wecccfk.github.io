@@ -27,12 +27,21 @@ async function buildContext() {
   if (ctxCache.data && Date.now() - ctxCache.ts < 30 * 60 * 1000) return ctxCache.data;
   const gh = (u, opt) => fetch(u, opt).then(r => r.ok ? r.json() : null).catch(() => null);
   const TEST_RE = /(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$/i;
-  const [pack, manifest, sd, rels] = await Promise.all([
+  const [pack, manifest, sd, modsData] = await Promise.all([
     gh(`https://raw.githubusercontent.com/${REPO}/main/source/pack.json`),
     gh(`https://raw.githubusercontent.com/${REPO}/main/source/mods.manifest.json`),
     gh("https://wecccfk.github.io/site_data.json"),
-    gh(`https://api.github.com/repos/${REPO}/releases?per_page=10`, { headers: { Accept: "application/vnd.github+json" } }).catch(() => null),
+    gh("https://wecccfk.github.io/mods_data.json"),
   ]);
+  /* 模组主源：站点 mods_data.json（cron 同步的中文名+分类数组）；兜底：仓库 manifest（是 {minecraft,neoforge,mods:[...]} 对象，需取 .mods） */
+  let mods = Array.isArray(modsData) ? modsData : [];
+  if (!mods.length) {
+    const raw = manifest && (Array.isArray(manifest) ? manifest : manifest.mods);
+    mods = Array.isArray(raw) ? raw : [];
+  }
+  /* 环境兜底：manifest 顶层也带 minecraft/neoforge */
+  const envMc = ((pack || {}).dependencies || {}).minecraft || (manifest && manifest.minecraft) || null;
+  const envNf = ((pack || {}).dependencies || {}).neoforge || (manifest && manifest.neoforge) || null;
   /* 主源：site_data.json（cron 每 30 分钟同步，无限流）；兜底：GitHub API */
   const rel = (sd && Array.isArray(sd.releases) && sd.releases.length)
     ? sd.releases.map(r => ({ tag_name: r.tag, published_at: r.published_at || (r.date ? r.date + "T00:00:00Z" : null),
@@ -42,7 +51,6 @@ async function buildContext() {
     : (Array.isArray(rels) ? rels.filter(r => r && !r.draft) : []);
   const stable = rel.find(r => !TEST_RE.test(r.tag_name) && !r.prerelease && (r.assets || []).some(a => a.name.endsWith(".mrpack")));
   const testing = rel.find(r => (TEST_RE.test(r.tag_name) || r.prerelease) && (r.assets || []).some(a => a.name.endsWith(".mrpack")));
-  const mods = Array.isArray(manifest) ? manifest : [];
   const cats = {};
   mods.forEach(m => { cats[m.cat || "其他"] = (cats[m.cat || "其他"] || 0) + 1; });
   const keyMods = mods.map(m => m.name).filter(Boolean).slice(0, 40).join("、");
@@ -50,16 +58,18 @@ async function buildContext() {
   const stableUrl = stable ? ((stable.assets || []).find(a => a.name.endsWith(".mrpack")) || {}).browser_download_url : null;
 
   ctxCache.data = [
-    "你是 Minecraft 整合包「重生之搞机之王」官网的像素风 AI 助手「小机」。",
+    "你是 Minecraft 整合包「重生之搞机之王」官网的像素风 AI 助手「大鹏鸟」。",
     `整合包作者: benshaokkkkk（B站: https://space.bilibili.com/3493107360336704 ）；网站与发布: wecccFK；仓库: https://github.com/${REPO}`,
     "以下实时数据每 30 分钟自动从代码仓库同步，回答必须以此为准，禁止编造版本号/数字/链接：",
     `- 整合包当前版本: v${(pack && pack.versionId) || "未知"}`,
     `- 最新正式版: ${stable ? stable.tag_name : "未知"}（发布于 ${fd(stable && stable.published_at)}）`,
     stableUrl ? `- 正式版下载直链: ${stableUrl}` : "- 正式版下载: 见仓库 Releases 页",
     `- 最新测试版: ${testing ? `${testing.tag_name}（发布于 ${fd(testing.published_at)}）` : "暂无"}`,
-    `- 游戏环境: Minecraft ${((pack || {}).dependencies || {}).minecraft || "1.21.1"} + NeoForge ${((pack || {}).dependencies || {}).neoforge || "21.1.268"}`,
-    `- 模组共 ${mods.length} 个（${Object.entries(cats).map(([k, v]) => `${k} ${v} 个`).join("，")}）`,
-    `- 代表模组: ${keyMods}`,
+    `- 游戏环境: Minecraft ${envMc || "1.21.1"} + NeoForge ${envNf || "21.1.268"}`,
+    mods.length ? `- 模组共 ${mods.length} 个（${Object.entries(cats).map(([k, v]) => `${k} ${v} 个`).join("，")}）` : "- 模组数据此刻获取失败（显示 0 个）",
+    mods.length ? `- 代表模组: ${keyMods}` : "",
+    "- 官网页面（回答相关问题时优先给出这些链接，会渲染成按钮）：模组图鉴 https://wecccfk.github.io/mods.html（完整模组列表+搜索筛选+分支对比）｜下载页 https://wecccfk.github.io/download.html｜更新日志 https://wecccfk.github.io/changelog.html",
+    "- 铁律：模组数据缺失或被问到完整清单时，绝不编造模组名/数量，回答『完整实时列表在模组图鉴页』并给出 https://wecccfk.github.io/mods.html 即可",
     "- 材质包（零雾构想 / cym PBR / CozyUI）不随包分发，需自行下载放入 resourcepacks/",
     "- 启动器: PCL2 / HMCL 导入 .mrpack 即可，首次启动自动联网下载模组（FTB 相关模组已内置）",
     "回答规则：简体中文，简短口语化（一般 3~6 句）；只回答这个整合包与 Minecraft 相关的问题；下载链接只用上面给出的直链；bug 反馈引导到仓库 Issues；无关问题礼貌拒绝并拉回主题。",

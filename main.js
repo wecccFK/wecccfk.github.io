@@ -268,20 +268,20 @@ document.querySelectorAll("nav a.l").forEach(a => {
 });
 })();
 
-/* ---------- AI 助手「小机」（全站悬浮，代理: packmate Worker） ---------- */
+/* ---------- AI 助手「大鹏鸟」（全站悬浮，代理: packmate Worker） ---------- */
 const CHAT_URL = "https://chat.web-tools.top"; /* packmate Worker（Cloudflare） */
 (function(){
   if(CHAT_URL.includes("CHANGEME")) return; /* Worker 未部署前不激活 */
   if(document.getElementById("chatFab")) return;
 
   const fab=document.createElement("button");
-  fab.id="chatFab"; fab.className="chat-fab"; fab.title="AI 助手 小机"; fab.textContent="🤖";
+  fab.id="chatFab"; fab.className="chat-fab"; fab.title="AI 助手 大鹏鸟"; fab.textContent="🦅";
   document.body.appendChild(fab);
 
   const panel=document.createElement("div");
   panel.id="chatPanel"; panel.className="chat-panel"; panel.hidden=true;
   panel.innerHTML=`
-    <div class="chat-head"><b>🤖 小机 · AI 助手</b><span class="tag brass" id="chatStatus">连接中…</span>
+    <div class="chat-head"><b>🦅 大鹏鸟 · AI 助手</b><span class="tag brass" id="chatStatus">连接中…</span>
       <button class="chat-x" id="chatClose" title="关闭">✕</button></div>
     <div class="chat-msgs" id="chatMsgs"></div>
     <div class="chat-chips" id="chatChips"></div>
@@ -303,6 +303,10 @@ const CHAT_URL = "https://chat.web-tools.top"; /* packmate Worker（Cloudflare�
   const _esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const _label=u=>{
     if(/\.mrpack([?#]|$)/i.test(u)) return "⬇ 直接下载整合包";
+    if(/wecccfk\.github\.io\/mods\.html/i.test(u)) return "模组图鉴 ↗";
+    if(/wecccfk\.github\.io\/download\.html/i.test(u)) return "下载页 ↗";
+    if(/wecccfk\.github\.io\/changelog\.html/i.test(u)) return "更新日志 ↗";
+    if(/^https:\/\/wecccfk\.github\.io\/?$/i.test(u)) return "官网首页 ↗";
     if(/github\.com\/[^/]+\/[^/]+\/releases/i.test(u)) return "Releases 页 ↗";
     if(/github\.com\/[^/]+\/[^/]+\/issues/i.test(u)) return "去 Issues 反馈 ↗";
     if(/space\.bilibili\.com/i.test(u)) return "B站主页 ↗";
@@ -321,7 +325,7 @@ const CHAT_URL = "https://chat.web-tools.top"; /* packmate Worker（Cloudflare�
       (mm,t,u)=>`<a class="chat-link" href="${u}" target="_blank" rel="noopener noreferrer"${/\.mrpack([?#]|$)/i.test(u)?' download':''}>${t}</a>`);
     el.innerHTML=html; scroll();
   }
-  bubble("bot","你好！我是整合包官网助手小机 🤖\n版本、安装、模组、配置都可以问我～");
+  bubble("bot","你好！我是整合包官网助手大鹏鸟 🦅\n版本、安装、模组、配置都可以问我～");
 
   /* 连接状态探测 */
   fetch(CHAT_URL+"/health").then(r=>r.ok?(status.textContent="✅ 已连接",status.className="tag green")

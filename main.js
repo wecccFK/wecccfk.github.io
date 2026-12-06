@@ -207,9 +207,9 @@ document.addEventListener("keydown", e => {
 const cgrid = document.getElementById("contribGrid");
 if(cgrid){
   const FALLBACK = [
-    {login:"wecccFK", sub:"HUke · 整合包源码与发布", url:"https://github.com/wecccFK",
+    {login:"wecccFK", sub:"网站建设与发布", url:"https://github.com/wecccFK",
      avatar:"https://avatars.githubusercontent.com/u/177392384?v=4"},
-    {login:"benshaokkkkk", sub:"仓库所有者 · 配置调优", url:"https://github.com/benshaokkkkk",
+    {login:"benshaokkkkk", sub:"作者 · 仓库所有者", url:"https://github.com/benshaokkkkk",
      avatar:"https://avatars.githubusercontent.com/u/168234660?v=4"},
     {login:"AI Assistant", sub:"特邀 · by版本 性能优化", url:null, avatar:null},
   ];
@@ -232,7 +232,7 @@ if(cgrid){
       if(!Array.isArray(list) || !list.length) throw 0;
       renderContrib(list.map(c => ({
         login:c.login, url:c.html_url, avatar:c.avatar_url, contributions:c.contributions,
-        sub: c.login === "wecccFK" ? "HUke · 整合包源码与发布" : "仓库贡献者",
+        sub: c.login === "wecccFK" ? "网站建设与发布" : (c.login === "benshaokkkkk" ? "作者 · 仓库所有者" : "仓库贡献者"),
       })), true);
     }).catch(() => {});
 }

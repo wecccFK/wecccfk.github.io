@@ -8,7 +8,17 @@
 const NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
 const REPO = "benshaokkkkk/MC-CODE";
 const MODEL = "thinkingmachines/inkling-2-small";
-const ALLOWED_ORIGINS = new Set(["https://wecccfk.github.io"]);
+const ALLOWED_ORIGINS = ["https://wecccfk.github.io", "https://mc.web-tools.top"];
+function originAllowed(o) {
+  if (!o || o === "null") return true;                      /* 同源工具请求 / file:// */
+  try {
+    const h = new URL(o).hostname;
+    if (h === "wecccfk.github.io" || h === "mc.web-tools.top") return true;
+    if (/^(localhost|127\.0\.0\.1)$/.test(h)) return true;   /* 本地开发/预览 */
+    if (/\.e2b\.app$/.test(h)) return true;                  /* 沙盒预览 */
+  } catch (e) { return false; }
+  return false;
+}
 
 /* 每 IP 每小时 20 条（隔离实例内存级限流，够用） */
 let rateMap = new Map();
@@ -83,7 +93,7 @@ const json = (o, status, cors) => new Response(JSON.stringify(o), { status, head
 
 async function handle(request, env) {
     const origin = request.headers.get("Origin") || "";
-    const cors = { "Access-Control-Allow-Origin": ALLOWED_ORIGINS.has(origin) ? origin : "https://wecccfk.github.io", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400" };
+    const cors = { "Access-Control-Allow-Origin": originAllowed(origin) ? (origin || "*") : "https://wecccfk.github.io", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400" };
     const url = new URL(request.url);
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -93,7 +103,7 @@ async function handle(request, env) {
     if (url.pathname !== "/api/chat") return json({ ok: true, service: "packmate", hint: "POST /api/chat {messages:[{role:'user',content:'...'}], stream?:bool}" }, 200, cors);
 
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, cors);
-    if (!ALLOWED_ORIGINS.has(origin)) return json({ error: "forbidden_origin" }, 403, cors);
+    if (!originAllowed(origin)) return json({ error: "forbidden_origin" }, 403, cors);
 
     const ip = request.headers.get("CF-Connecting-IP") || "anon";
     if (!rateOk(ip)) return json({ error: "rate_limited", message: "提问太频繁啦，每小时最多 20 条，稍后再试～" }, 429, cors);

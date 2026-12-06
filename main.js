@@ -378,7 +378,10 @@ const CHAT_URL = "https://chat.web-tools.top"; /* packmate Worker（Cloudflare�
       renderRich(bot, reply); hist.push({role:"assistant",content:reply.slice(0,600)});
       status.textContent="✅ 已连接"; status.className="tag green";
     }catch(err){
-      bot.textContent="⚠️ "+(err.message||"连接失败，可以去 GitHub Issues 提问");
+      const netFail = /Failed to fetch|NetworkError|Load failed/i.test(String(err&&err.message));
+      bot.textContent = netFail
+        ? "⚠️ 连不上 AI 服务。如果你在预览/本地环境打开，部署后从官网访问即可；官网直连也失败的话稍后再试，或去 GitHub Issues 提问。"
+        : "⚠️ "+(err.message||"连接失败，可以去 GitHub Issues 提问");
       status.textContent="⚠️ 暂不可用"; status.className="tag red";
       hist.pop();
     }finally{ busy=false; scroll(); }

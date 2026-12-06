@@ -210,7 +210,7 @@ if(cgrid){
     {login:"wecccFK", sub:"网站建设与发布", url:"https://github.com/wecccFK",
      avatar:"https://avatars.githubusercontent.com/u/177392384?v=4"},
     {login:"benshaokkkkk", sub:"作者 · 仓库所有者", url:"https://github.com/benshaokkkkk",
-     avatar:"https://avatars.githubusercontent.com/u/168234660?v=4"},
+     bili:"https://space.bilibili.com/3493107360336704", avatar:"https://avatars.githubusercontent.com/u/168234660?v=4"},
     {login:"AI Assistant", sub:"特邀 · by版本 性能优化", url:null, avatar:null},
   ];
   function renderContrib(list, live){
@@ -219,6 +219,9 @@ if(cgrid){
         ? `<img src="${c.avatar}" alt="" onerror="this.outerHTML=__pixelAvatar('${esc(c.login[0].toUpperCase())}')">`
         : `<span class="cavatar">${esc(c.login[0].toUpperCase())}</span>`;
       const extra = c.contributions ? `<small>${c.contributions} 次提交</small>` : "";
+      const biliLink = c.bili ? `<small><a class="bili-link" href="${c.bili}" target="_blank" rel="noopener">B站主页 ↗</a></small>` : "";
+      if(c.bili && c.url) return `<span class="ccard panel">
+        ${inner}<span><b><a href="${c.url}" target="_blank" rel="noopener">${esc(c.login)}</a></b><small>${esc(c.sub)}</small>${extra}${biliLink}</span></span>`;
       return `<a class="ccard panel" ${c.url ? `href="${c.url}" target="_blank" rel="noopener"` : ""}>
         ${inner}<span><b>${esc(c.login)}</b><small>${esc(c.sub)}</small>${extra}</span></a>`;
     }).join("");
@@ -233,6 +236,7 @@ if(cgrid){
       renderContrib(list.map(c => ({
         login:c.login, url:c.html_url, avatar:c.avatar_url, contributions:c.contributions,
         sub: c.login === "wecccFK" ? "网站建设与发布" : (c.login === "benshaokkkkk" ? "作者 · 仓库所有者" : "仓库贡献者"),
+        bili: c.login === "benshaokkkkk" ? "https://space.bilibili.com/3493107360336704" : null,
       })), true);
     }).catch(() => {});
 }

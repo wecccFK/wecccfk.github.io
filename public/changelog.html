@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>更新日志 · 重生之搞机之王</title>
+<meta name="description" content="重生之搞机之王整合包的全部版本历史：完整 Release 说明、发布日期、SHA1 校验值与下载直链，实时同步自 GitHub Releases。">
+<meta name="theme-color" content="#12100d">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('rcsk-theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/img/logo-128.webp" alt="" width="30" height="30">
+      <span>重生之搞机之王<small>Create 整合包 · 1.21.1</small></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="mods.html">模组图鉴</a>
+      <a href="changelog.html">更新日志</a>
+      <a href="download.html">下载</a>
+      <a href="index.html#faq">常见问题</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="search-trigger" id="searchBtn" aria-label="全局搜索">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 104.47 10.02l4.25 4.26 1.42-1.42-4.26-4.25A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/></svg>
+        <span>搜索</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn" id="themeBtn" aria-label="切换主题">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0-5a1 1 0 011 1v2a1 1 0 11-2 0V3a1 1 0 011-1zm0 17a1 1 0 011 1v2a1 1 0 11-2 0v-2a1 1 0 011-1zM2 12a1 1 0 011-1h2a1 1 0 110 2H3a1 1 0 01-1-1zm17 0a1 1 0 011-1h2a1 1 0 110 2h-2a1 1 0 01-1-1zM4.93 4.93a1 1 0 011.41 0l1.42 1.42a1 1 0 01-1.42 1.41L4.93 6.34a1 1 0 010-1.41zm12.31 12.31a1 1 0 011.41 0l1.42 1.42a1 1 0 01-1.42 1.41l-1.41-1.41a1 1 0 010-1.42zM19.07 4.93a1 1 0 010 1.41l-1.42 1.42a1 1 0 01-1.41-1.42l1.41-1.41a1 1 0 011.42 0zM6.34 17.66a1 1 0 010 1.41l-1.41 1.42a1 1 0 01-1.42-1.42l1.42-1.41a1 1 0 011.41 0z"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13.5A9 9 0 0110.5 3a9 9 0 1010.5 10.5z"/></svg>
+      </button>
+      <button class="icon-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="navDrawer" hidden>
+  <div class="drawer-panel" role="dialog" aria-label="导航菜单">
+    <div class="drawer-head">
+      <strong>导航</strong>
+      <button class="icon-btn" aria-label="关闭菜单" onclick="document.getElementById('menuBtn').click()">✕</button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="index.html">首页</a>
+      <a href="mods.html">模组图鉴</a>
+      <a href="changelog.html">更新日志</a>
+      <a href="download.html">下载整合包</a>
+      <a href="index.html#faq">常见问题</a>
+    </nav>
+    <button class="btn ghost" data-open-search>搜索全站（Ctrl K）</button>
+  </div>
+</div>
+
+<main>
+  <section class="page-head">
+    <div class="wrap inner">
+      <h1>更新日志</h1>
+      <p>版本数据实时读取自 GitHub Releases，按发布时间倒序排列。正式版来自 main 分支，带后缀（-by / -yp / -beta 等）的都是测试版。</p>
+      <div class="meta">
+        <span class="status-pill" data-status><i class="dot"></i><span>连接中…</span></span>
+        <span id="tlCount" class="dim"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="toolbar" style="max-width:900px;margin:0 auto 18px">
+        <div class="seg" role="group" aria-label="渠道筛选">
+          <button data-filter="all" class="on">全部</button>
+          <button data-filter="stable">正式版 <b id="tlStable"></b></button>
+          <button data-filter="test">测试版 <b id="tlTest"></b></button>
+        </div>
+        <div class="toolbar-meta">
+          <button class="chip-btn" id="expandAll">全部展开</button>
+        </div>
+      </div>
+      <div class="tl" id="tlBox">
+        <p class="muted">正在从 GitHub 读取版本数据…</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <img src="assets/img/logo-128.webp" alt="" width="40" height="40">
+        <span><strong>重生之搞机之王</strong><small>以 Create 之名，重启工业浪漫</small></span>
+      </div>
+      <nav class="foot-links" aria-label="页脚导航">
+        <a href="index.html">首页</a>
+        <a href="mods.html">模组图鉴</a>
+        <a href="download.html">下载</a>
+        <a href="index.html#faq">常见问题</a>
+        <a href="https://github.com/benshaokkkkk/MC-CODE/releases" target="_blank" rel="noopener">GitHub Releases ↗</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>作者 <b>benshaokkkkk</b> · 网站 <b>wecccFK</b></span>
+      <span>版本数据实时读取自 GitHub</span>
+    </div>
+  </div>
+</footer>
+
+<button id="backTop" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8l6 6-1.41 1.41L12 10.83l-4.59 4.58L6 14z"/></svg>
+</button>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/changelog.js"></script>
+<script src="assets/js/chat.js"></script>
+</body>
+</html>

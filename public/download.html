@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>下载整合包 · 重生之搞机之王</title>
+<meta name="description" content="下载重生之搞机之王整合包：最新正式版与测试版 .mrpack 直链、文件大小、SHA1 校验值与 PCL2 / HMCL 安装步骤。">
+<meta name="theme-color" content="#12100d">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('rcsk-theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/img/logo-128.webp" alt="" width="30" height="30">
+      <span>重生之搞机之王<small>Create 整合包 · 1.21.1</small></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="mods.html">模组图鉴</a>
+      <a href="changelog.html">更新日志</a>
+      <a href="download.html">下载</a>
+      <a href="index.html#faq">常见问题</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="search-trigger" id="searchBtn" aria-label="全局搜索">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 104.47 10.02l4.25 4.26 1.42-1.42-4.26-4.25A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/></svg>
+        <span>搜索</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn" id="themeBtn" aria-label="切换主题">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0-5a1 1 0 011 1v2a1 1 0 11-2 0V3a1 1 0 011-1zm0 17a1 1 0 011 1v2a1 1 0 11-2 0v-2a1 1 0 011-1zM2 12a1 1 0 011-1h2a1 1 0 110 2H3a1 1 0 01-1-1zm17 0a1 1 0 011-1h2a1 1 0 110 2h-2a1 1 0 01-1-1zM4.93 4.93a1 1 0 011.41 0l1.42 1.42a1 1 0 01-1.42 1.41L4.93 6.34a1 1 0 010-1.41zm12.31 12.31a1 1 0 011.41 0l1.42 1.42a1 1 0 01-1.42 1.41l-1.41-1.41a1 1 0 010-1.42zM19.07 4.93a1 1 0 010 1.41l-1.42 1.42a1 1 0 01-1.41-1.42l1.41-1.41a1 1 0 011.42 0zM6.34 17.66a1 1 0 010 1.41l-1.41 1.42a1 1 0 01-1.42-1.42l1.42-1.41a1 1 0 011.41 0z"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13.5A9 9 0 0110.5 3a9 9 0 1010.5 10.5z"/></svg>
+      </button>
+      <button class="icon-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="navDrawer" hidden>
+  <div class="drawer-panel" role="dialog" aria-label="导航菜单">
+    <div class="drawer-head">
+      <strong>导航</strong>
+      <button class="icon-btn" aria-label="关闭菜单" onclick="document.getElementById('menuBtn').click()">✕</button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="index.html">首页</a>
+      <a href="mods.html">模组图鉴</a>
+      <a href="changelog.html">更新日志</a>
+      <a href="download.html">下载整合包</a>
+      <a href="index.html#faq">常见问题</a>
+    </nav>
+    <button class="btn ghost" data-open-search>搜索全站（Ctrl K）</button>
+  </div>
+</div>
+
+<main>
+  <section class="page-head">
+    <div class="wrap inner">
+      <h1>下载整合包</h1>
+      <p>标准 .mrpack 格式，拖进 PCL2 / HMCL 启动器窗口即可安装。文件信息与校验值实时读取自 GitHub Releases。</p>
+      <div class="meta">
+        <span class="status-pill" data-status><i class="dot"></i><span>连接中…</span></span>
+        <a class="btn primary sm" id="heroDownload" href="https://github.com/benshaokkkkk/MC-CODE/releases">⬇ <span>下载最新正式版</span> <span id="heroVersion"></span></a>
+        <button class="icon-btn" id="refreshBtn" aria-label="重新同步" title="重新同步">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7a5 5 0 11-4.9 6h-2A7 7 0 1012 5z"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="dl-cards">
+
+        <!-- 正式版 -->
+        <article class="dl-card" id="stCard">
+          <div class="dl-head">
+            <span class="chip ok">正式版</span>
+            <h2 id="stTag">读取中…</h2>
+            <time id="stDate"></time>
+          </div>
+          <p class="dl-sub" id="stName">—</p>
+          <dl class="dl-meta">
+            <dt>文件</dt><dd class="mono" id="stFile">—</dd>
+            <dt>大小</dt><dd class="mono" id="stSize">—</dd>
+            <dt>SHA1</dt><dd class="mono" id="stSha">—</dd>
+            <dt>前置</dt><dd>Minecraft 1.21.1 · NeoForge 21.1.268（启动器自动安装）</dd>
+          </dl>
+          <div class="dl-actions">
+            <a class="btn primary" id="stDl" href="https://github.com/benshaokkkkk/MC-CODE/releases"><span>下载</span></a>
+            <button class="btn ghost" id="stCopy" data-copy="" disabled>复制 SHA1</button>
+            <a class="btn ghost" id="stLog" href="changelog.html">更新内容</a>
+            <a class="btn ghost" id="stPage" href="https://github.com/benshaokkkkk/MC-CODE/releases" target="_blank" rel="noopener">Release 页 ↗</a>
+          </div>
+          <div class="dl-notes" id="stNotes"></div>
+        </article>
+
+        <!-- 测试版 -->
+        <article class="dl-card test" id="testCard" hidden>
+          <div class="dl-head">
+            <span class="chip warn">测试版</span>
+            <h2 id="teTag">读取中…</h2>
+            <time id="teDate"></time>
+          </div>
+          <p class="dl-sub" id="teName">—</p>
+          <dl class="dl-meta">
+            <dt>文件</dt><dd class="mono" id="teFile">—</dd>
+            <dt>大小</dt><dd class="mono" id="teSize">—</dd>
+            <dt>SHA1</dt><dd class="mono" id="teSha">—</dd>
+          </dl>
+          <div class="dl-actions">
+            <a class="btn ghost" id="teDl" href="https://github.com/benshaokkkkk/MC-CODE/releases"><span>下载</span></a>
+            <button class="btn ghost" id="teCopy" data-copy="" disabled>复制 SHA1</button>
+            <a class="btn ghost" id="teLog" href="changelog.html">更新内容</a>
+            <a class="btn ghost" id="tePage" href="https://github.com/benshaokkkkk/MC-CODE/releases" target="_blank" rel="noopener">Release 页 ↗</a>
+          </div>
+          <p class="dim">来自 by版本 / YP 等分支的尝鲜版：更新最快，但可能不稳定。追求稳定请用正式版。</p>
+          <div class="dl-notes" id="teNotes"></div>
+        </article>
+      </div>
+
+      <!-- 校验 -->
+      <div class="verify-box rv" style="margin-top:18px">
+        <h3>校验文件完整性</h3>
+        <p class="muted">下载后对比页面上的 SHA1，一致说明文件完整。Windows PowerShell：</p>
+        <pre><code>Get-FileHash .\chongsheng-gaoji-zhiwang-*.mrpack -Algorithm SHA1</code></pre>
+        <p class="dim" style="margin-top:10px">macOS / Linux：<code>shasum -a 1 文件名.mrpack</code></p>
+        <button class="btn ghost sm" id="verifyCmd" style="margin-top:12px"
+          data-cmd="Get-FileHash .\chongsheng-gaoji-zhiwang-*.mrpack -Algorithm SHA1">复制校验命令</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 安装步骤 -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">安装</span>
+        <h2>三步开玩</h2>
+        <p>选你用的启动器，步骤略有差别。</p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" class="on" data-launcher="pcl2" aria-selected="true">PCL2</button>
+        <button role="tab" data-launcher="hmcl" aria-selected="false">HMCL</button>
+      </div>
+      <div data-panel="pcl2">
+        <div class="steps">
+          <article class="step"><h3>下载 .mrpack</h3><p>点上方「下载」按钮，保存到任意位置。</p></article>
+          <article class="step"><h3>拖进 PCL2 窗口</h3><p>把文件直接拖到 PCL2 主界面，会自动弹出整合包导入提示。</p></article>
+          <article class="step"><h3>确认并启动</h3><p>选择安装位置 → 确认。首次启动自动下载模组，下载慢可在设置里换 Modrinth 镜像源。</p></article>
+        </div>
+      </div>
+      <div data-panel="hmcl" hidden>
+        <div class="steps">
+          <article class="step"><h3>下载 .mrpack</h3><p>点上方「下载」按钮，保存到任意位置。</p></article>
+          <article class="step"><h3>导入整合包</h3><p>HMCL → 左侧「整合包」→ 右上角「导入整合包」，选择刚下载的文件。</p></article>
+          <article class="step"><h3>确认并启动</h3><p>选择安装位置 → 确认。首次启动自动下载模组，完成后即可进入世界。</p></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">注意</span>
+        <h2>几个常见坑</h2>
+      </div>
+      <div class="feat-grid">
+        <article class="feat-card"><span class="feat-ico">🎨</span><h3>材质包不随包分发</h3><p>零雾构想、cym create PBR、CozyUI 需自行下载，放进实例目录的 <code>resourcepacks/</code>。</p></article>
+        <article class="feat-card"><span class="feat-ico">🌐</span><h3>首次启动要联网</h3><p>模组在首次启动时从 Modrinth 下载。两个 FTB 模组已内置，不需要额外下载。</p></article>
+        <article class="feat-card"><span class="feat-ico">💾</span><h3>升级前备份存档</h3><p>1.2.0 不改变存档结构，但跨版本升级前备份一次总是没错。</p></article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <img src="assets/img/logo-128.webp" alt="" width="40" height="40">
+        <span><strong>重生之搞机之王</strong><small>以 Create 之名，重启工业浪漫</small></span>
+      </div>
+      <nav class="foot-links" aria-label="页脚导航">
+        <a href="index.html">首页</a>
+        <a href="mods.html">模组图鉴</a>
+        <a href="changelog.html">更新日志</a>
+        <a href="index.html#faq">常见问题</a>
+        <a href="https://github.com/benshaokkkkk/MC-CODE/releases" target="_blank" rel="noopener">全部版本 ↗</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>作者 <b>benshaokkkkk</b> · 网站 <b>wecccFK</b></span>
+      <span>下载直链与校验值实时读取自 GitHub</span>
+    </div>
+  </div>
+</footer>
+
+<button id="backTop" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8l6 6-1.41 1.41L12 10.83l-4.59 4.58L6 14z"/></svg>
+</button>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/download.js"></script>
+<script src="assets/js/chat.js"></script>
+</body>
+</html>

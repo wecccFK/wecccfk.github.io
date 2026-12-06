@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>页面不存在 · 重生之搞机之王</title>
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('rcsk-theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<main>
+  <section class="section" style="min-height:70vh;display:flex;align-items:center">
+    <div class="wrap" style="text-align:center">
+      <p class="eyebrow" style="justify-content:center">404</p>
+      <h1 style="font-size:clamp(28px,5vw,44px);margin-bottom:12px">这个页面不存在</h1>
+      <p class="muted" style="margin-bottom:24px">链接可能过期了，或者地址敲错了。</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="index.html">回到首页</a>
+        <a class="btn ghost" href="download.html">去下载页</a>
+        <a class="btn ghost" href="mods.html">模组图鉴</a>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

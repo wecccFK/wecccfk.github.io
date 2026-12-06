@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>重生之搞机之王 · Minecraft 1.21.1 机械动力整合包</title>
+<meta name="description" content="以机械动力（Create）为核心的 Minecraft 1.21.1 / NeoForge 整合包。标准 .mrpack 格式，拖进 PCL2 / HMCL 即可开玩。模组清单、版本与下载直链实时同步自 GitHub。">
+<meta name="theme-color" content="#12100d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="重生之搞机之王 · Minecraft 机械动力整合包">
+<meta property="og:description" content="以 Create 为核心的 NeoForge 1.21.1 整合包，拖进启动器就能玩。">
+<meta property="og:image" content="assets/img/banner.webp">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="preload" as="image" href="assets/img/banner.webp">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('rcsk-theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/img/logo-128.webp" alt="" width="30" height="30">
+      <span>重生之搞机之王<small>Create 整合包 · 1.21.1</small></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="mods.html">模组图鉴</a>
+      <a href="changelog.html">更新日志</a>
+      <a href="download.html">下载</a>
+      <a href="index.html#faq">常见问题</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="search-trigger" id="searchBtn" aria-label="全局搜索">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 104.47 10.02l4.25 4.26 1.42-1.42-4.26-4.25A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/></svg>
+        <span>搜索</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn" id="themeBtn" aria-label="切换主题">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0-5a1 1 0 011 1v2a1 1 0 11-2 0V3a1 1 0 011-1zm0 17a1 1 0 011 1v2a1 1 0 11-2 0v-2a1 1 0 011-1zM2 12a1 1 0 011-1h2a1 1 0 110 2H3a1 1 0 01-1-1zm17 0a1 1 0 011-1h2a1 1 0 110 2h-2a1 1 0 01-1-1zM4.93 4.93a1 1 0 011.41 0l1.42 1.42a1 1 0 01-1.42 1.41L4.93 6.34a1 1 0 010-1.41zm12.31 12.31a1 1 0 011.41 0l1.42 1.42a1 1 0 01-1.42 1.41l-1.41-1.41a1 1 0 010-1.42zM19.07 4.93a1 1 0 010 1.41l-1.42 1.42a1 1 0 01-1.41-1.42l1.41-1.41a1 1 0 011.42 0zM6.34 17.66a1 1 0 010 1.41l-1.41 1.42a1 1 0 01-1.42-1.42l1.42-1.41a1 1 0 011.41 0z"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13.5A9 9 0 0110.5 3a9 9 0 1010.5 10.5z"/></svg>
+      </button>
+      <button class="icon-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="navDrawer" hidden>
+  <div class="drawer-panel" role="dialog" aria-label="导航菜单">
+    <div class="drawer-head">
+      <strong>导航</strong>
+      <button class="icon-btn" id="drawerClose" aria-label="关闭菜单" onclick="document.getElementById('menuBtn').click()">✕</button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="index.html">首页</a>
+      <a href="mods.html">模组图鉴</a>
+      <a href="changelog.html">更新日志</a>
+      <a href="download.html">下载整合包</a>
+      <a href="index.html#faq">常见问题</a>
+      <a href="index.html#install">安装步骤</a>
+      <a href="index.html#gallery">世界画廊</a>
+    </nav>
+    <button class="btn ghost" data-open-search>搜索全站（Ctrl K）</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <img class="hero-logo" src="assets/img/logo.webp" alt="重生之搞机之王 Logo" width="148" height="148">
+      <h1 class="hero-title">重生之搞机之王</h1>
+      <p class="hero-tagline">转动齿轮 · 重启工业时代</p>
+      <div class="badge-row">
+        <span class="badge" data-badge="mc">Minecraft …</span>
+        <span class="badge" data-badge="nf">NeoForge …</span>
+        <span class="badge" data-badge="create">Create …</span>
+        <span class="badge" data-badge="count">模组清单</span>
+      </div>
+      <div class="hero-actions">
+        <a class="btn primary" id="heroDownload" href="download.html">⬇ 下载整合包 <span id="heroVersion"></span></a>
+        <a class="btn ghost" href="mods.html">查看模组图鉴</a>
+        <a class="btn ghost" href="https://github.com/benshaokkkkk/MC-CODE" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+      </div>
+      <p class="hero-note">标准 <b>.mrpack</b> 格式 · 拖进 PCL2 / HMCL 启动器即可开玩 · 数据实时读取自 GitHub</p>
+    </div>
+  </section>
+
+  <!-- 统计 -->
+  <section class="section tight">
+    <div class="wrap">
+      <div class="stats rv">
+        <div class="stat"><b id="stat-total" data-n="0">…</b><span>模组总数</span></div>
+        <div class="stat"><b id="stat-addon" data-n="0">…</b><span>机械动力附属</span></div>
+        <div class="stat"><b id="stat-perf" data-n="0">…</b><span>性能优化模组</span></div>
+        <div class="stat"><b id="stat-size" class="static">…</b><span>模组总体积</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 核心特性 -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">核心特性</span>
+        <h2>为什么选这个包</h2>
+        <p>以机械动力为核心，把玩法、性能与画面三件事一次配好，不用自己折腾。</p>
+      </div>
+      <div class="feat-grid">
+        <article class="feat-card rv"><span class="feat-ico">⚙️</span><h3>机械动力全家桶</h3><p>Create 本体加 15 个精选附属：创意传动、生物科技、龙+、筛子、流体包裹、终极工厂、鸡蛋产线……从蒸汽时代一路玩到自动化帝国。</p></article>
+        <article class="feat-card rv"><span class="feat-ico">🚀</span><h3>轻量高帧</h3><p>钠、锂、FerriteCore、ModernFix、ImmediatelyFast、Clumps、实体剔除七件套火力全开，中低配机器也能流畅跑满帧。</p></article>
+        <article class="feat-card rv"><span class="feat-ico">🌅</span><h3>光影无冲突</h3><p>Colorwheel 让 Iris 光影与 Create 的 Flywheel 渲染共存，Complementary Reimagined 直接开，不需要任何补丁。</p></article>
+        <article class="feat-card rv"><span class="feat-ico">🖱️</span><h3>拖拽即装</h3><p>标准 .mrpack 格式，拖进 PCL2 / HMCL 启动器窗口，点两下确认就能进存档，新手零门槛。</p></article>
+        <article class="feat-card rv"><span class="feat-ico">🏔️</span><h3>新地形生成</h3><p>Tectonic + Lithostitched 重塑世界生成，峡谷、山脉与洞穴尺度全面升级，原版地形不再单调。</p></article>
+        <article class="feat-card rv"><span class="feat-ico">🧩</span><h3>持续维护</h3><p>配置逐项调优、遗留垃圾清理、冲突提前修复，每个版本附带 SHA1 校验，更新看得见。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 安装步骤 -->
+  <section class="section" id="install">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">安装</span>
+        <h2>三步开玩</h2>
+        <p>不需要手动放模组，也不需要装加载器，启动器会全部搞定。</p>
+      </div>
+      <div class="steps">
+        <article class="step rv"><h3>下载 .mrpack</h3><p>到下载页取最新正式版，文件只有几十 KB，模组在首次启动时自动下载。</p></article>
+        <article class="step rv"><h3>拖进启动器</h3><p>把文件直接拖进 PCL2 或 HMCL 的窗口，按提示确认版本与安装位置。</p></article>
+        <article class="step rv"><h3>等待并开玩</h3><p>首次启动会从 Modrinth 拉取全部模组，完成后进入世界即可。两个 FTB 模组已内置。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 版本 -->
+  <section class="section" id="versions">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">版本</span>
+        <h2>当前可下载的版本</h2>
+        <p>正式版来自 main 分支；测试版来自 by版本 / YP 等分支，更新更快但可能不稳定。</p>
+      </div>
+      <div class="version-cards rv" id="versionCards">
+        <div class="vcard"><p class="muted">正在读取版本数据…</p></div>
+      </div>
+      <p style="margin-top:16px"><a class="btn ghost sm" href="changelog.html">查看全部版本与更新内容</a></p>
+    </div>
+  </section>
+
+  <!-- 画廊 -->
+  <section class="section" id="gallery">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">世界画廊</span>
+        <h2>齿轮与蒸汽交织的世界</h2>
+        <p>点击图片放大，支持方向键切换。</p>
+      </div>
+      <div class="gal-grid">
+        <figure class="gal-item rv" tabindex="0" data-full="assets/img/gallery/g1-windmill.webp" data-alt="风车牧场 · 黄昏">
+          <img loading="lazy" src="assets/img/gallery/g1-windmill-sm.webp" srcset="assets/img/gallery/g1-windmill-sm.webp 640w, assets/img/gallery/g1-windmill.webp 1200w" sizes="(max-width:640px) 92vw, 46vw" alt="风车牧场 · 黄昏" width="1200" height="675">
+          <figcaption>风车牧场 · 黄昏<small>Create 风车与蒸汽动力</small></figcaption>
+        </figure>
+        <figure class="gal-item rv" tabindex="0" data-full="assets/img/gallery/g2-gears.webp" data-alt="黄铜车间 · 蒸汽与齿轮">
+          <img loading="lazy" src="assets/img/gallery/g2-gears-sm.webp" srcset="assets/img/gallery/g2-gears-sm.webp 640w, assets/img/gallery/g2-gears.webp 1200w" sizes="(max-width:640px) 92vw, 46vw" alt="黄铜车间 · 蒸汽与齿轮" width="1200" height="675">
+          <figcaption>黄铜车间 · 蒸汽与齿轮<small>自动化产线一角</small></figcaption>
+        </figure>
+        <figure class="gal-item rv" tabindex="0" data-full="assets/img/gallery/g3-train.webp" data-alt="工业动脉 · 蒸汽列车">
+          <img loading="lazy" src="assets/img/gallery/g3-train-sm.webp" srcset="assets/img/gallery/g3-train-sm.webp 640w, assets/img/gallery/g3-train.webp 1200w" sizes="(max-width:640px) 92vw, 46vw" alt="工业动脉 · 蒸汽列车" width="1200" height="675">
+          <figcaption>工业动脉 · 蒸汽列车<small>铁路网贯穿基地</small></figcaption>
+        </figure>
+        <figure class="gal-item rv" tabindex="0" data-full="assets/img/gallery/g4-night.webp" data-alt="不夜城 · 熔炉之夜">
+          <img loading="lazy" src="assets/img/gallery/g4-night-sm.webp" srcset="assets/img/gallery/g4-night-sm.webp 640w, assets/img/gallery/g4-night.webp 1200w" sizes="(max-width:640px) 92vw, 46vw" alt="不夜城 · 熔炉之夜" width="1200" height="675">
+          <figcaption>不夜城 · 熔炉之夜<small>光影下的工厂夜景</small></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 贡献者 -->
+  <section class="section" id="contributors">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">贡献者</span>
+        <h2>感谢每一位转动齿轮的人</h2>
+        <p>名单实时同步自 GitHub Contributors。</p>
+      </div>
+      <div class="contrib-grid rv" id="contribGrid">
+        <p class="muted">正在读取贡献者…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="sec-head center">
+        <span class="eyebrow">常见问题</span>
+        <h2>FAQ</h2>
+        <p>配置、安装、光影、材质包、存档兼容，一次说清。</p>
+      </div>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section">
+    <div class="wrap">
+      <div class="vcard rv" style="text-align:center;align-items:center">
+        <h2 style="font-size:clamp(22px,3vw,30px)">准备好了？</h2>
+        <p class="vname">下载页提供文件信息、SHA1 校验与安装步骤。</p>
+        <div class="vactions" style="justify-content:center">
+          <a class="btn primary" href="download.html">前往下载页</a>
+          <a class="btn ghost" href="changelog.html">看看更新日志</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <img src="assets/img/logo-128.webp" alt="" width="40" height="40">
+        <span><strong>重生之搞机之王</strong><small>以 Create 之名，重启工业浪漫</small></span>
+      </div>
+      <nav class="foot-links" aria-label="页脚导航">
+        <a href="mods.html">模组图鉴</a>
+        <a href="changelog.html">更新日志</a>
+        <a href="download.html">下载</a>
+        <a href="index.html#faq">常见问题</a>
+        <a href="https://github.com/benshaokkkkk/MC-CODE" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+        <a href="https://github.com/benshaokkkkk/MC-CODE/issues" target="_blank" rel="noopener">反馈问题 ↗</a>
+        <a href="https://space.bilibili.com/3493107360336704" target="_blank" rel="noopener">B站主页 ↗</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>作者 <b>benshaokkkkk</b> · 网站 <b>wecccFK</b></span>
+      <span>数据实时读取自 GitHub · <span data-status class="status-pill"><i class="dot"></i><span>连接中…</span></span></span>
+    </div>
+  </div>
+</footer>
+
+<div id="lightbox" hidden>
+  <button class="icon-btn" id="lightboxClose" aria-label="关闭">✕</button>
+  <img id="lightboxImg" src="" alt="">
+  <p id="lightboxCap"></p>
+</div>
+
+<button id="backTop" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8l6 6-1.41 1.41L12 10.83l-4.59 4.58L6 14z"/></svg>
+</button>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/home.js"></script>
+<script src="assets/js/chat.js"></script>
+</body>
+</html>

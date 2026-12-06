@@ -13,8 +13,8 @@ bash deploy.sh
 脚本会：验证 token → 建 workers.dev 子域 → 上传 worker.js → 启用路由 → 注入 NVIDIA Secret → 输出聊天接口地址。
 
 ## 部署后
-1. 把输出的地址填进 `main.js` 的 `CHAT_URL`（替换 CHANGEME）
-2. 推送网站仓库上线
+1. 把输出的地址填进 `public/assets/js/chat.js` 的 `CHAT_URL`
+2. 推送网站仓库上线（GitHub Actions 自动发布 `public/`）
 3. 验证：站点打开 → 右下角 🤖 → 状态「✅ 已连接」→ 提问
 
 ## 安全规则

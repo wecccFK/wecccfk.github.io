@@ -56,9 +56,11 @@
     try { sessionStorage.setItem(PROXY_KEY, String(Date.now() + 5 * 60e3)); } catch (e) { /* 忽略 */ }
   };
   /* 每个会话只探测一次 /api/health：有代理走代理，没有就直接直连（纯静态部署只多 1 次 404） */
+  /* 已知的纯静态托管域名直接跳过探测，连那 1 次 404 都不发 */
+  const STATIC_HOST = /(^|\.)(github\.io|web-tools\.top|pages\.dev|netlify\.app|vercel\.app)$/i;
   let probeP = null;
   const canProxy = () => {
-    if (proxyDown()) return Promise.resolve(false);
+    if (STATIC_HOST.test(location.hostname) || proxyDown()) return Promise.resolve(false);
     if (!probeP) {
       probeP = jget('/api/health')
         .then(() => true)

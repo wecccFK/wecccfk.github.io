@@ -132,7 +132,7 @@ document.getElementById("lightbox").addEventListener("click",function(){this.sty
     if(r.ok) pack=await r.json();
   }catch(e){}
   if(window.__loadMods){ mods=await window.__loadMods("main"); }
-  else { try{ const r=await fetch("mods_data.json"); if(r.ok) mods=await r.json(); }catch(e){} }
+  else { try{ const r=await fetch("mods_data.json?t="+Date.now()); if(r.ok) mods=await r.json(); }catch(e){} }
 
   if(pack){
     const dep=pack.dependencies||{};

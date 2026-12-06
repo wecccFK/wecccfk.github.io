@@ -83,7 +83,7 @@
   }catch(e){}
   if(!rels){
     try{
-      const res=await fetch("site_data.json");
+      const res=await fetch("site_data.json?t="+Date.now());
       if(res.ok){
         const d=await res.json();
         rels=(d.releases||[]).map(r=>({tag_name:r.tag,published_at:r.published_at||(r.date&&r.date+"T00:00:00Z"),

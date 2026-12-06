@@ -55,7 +55,7 @@
   /* 数据源 2：site_data.json（构建脚本自动生成，30 分钟内新鲜） */
   if(!rels){
     try{
-      const res=await fetch("site_data.json");
+      const res=await fetch("site_data.json?t="+Date.now());
       if(res.ok){
         const d=await res.json();
         if((d.releases||[]).length){

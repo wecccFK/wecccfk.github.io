@@ -9,6 +9,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: pages
@@ -27,5 +28,31 @@ jobs:
         with:
           path: ./public
 
-      - id: deployment
+      # 产物上传后 API 存在最终一致性延迟，deploy-pages 偶尔会查不到产物而失败
+      - name: 等待产物可见
+        uses: actions/github-script@v7
+        with:
+          script: |
+            for (let i = 0; i < 30; i++) {
+              const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: context.runId,
+              });
+              if (data.artifacts.some((a) => a.name === 'github-pages' && !a.expired)) {
+                core.info(`artifact visible after ${i * 2}s`);
+                return;
+              }
+              await new Promise((r) => setTimeout(r, 2000));
+            }
+            core.setFailed('artifact github-pages not visible after 60s');
+
+      - name: 部署到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      # Pages 后端偶发 "Deployment failed, try again later"，失败自动补一次
+      - name: 重试部署
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4

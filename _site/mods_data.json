@@ -21,6 +21,13 @@
   "cat": "前置库"
  },
  {
+  "name": "create_ultimate_factory-2.2.4-neoforge-1.21.1.jar",
+  "file": "create_ultimate_factory-2.2.4-neoforge-1.21.1.jar",
+  "src": "Modrinth",
+  "url": "https://cdn.modrinth.com/data/N9QToVpw/versions/AEMRNsNS/create_ultimate_factory-2.2.4-neoforge-1.21.1.jar",
+  "cat": "机械生态"
+ },
+ {
   "name": "createultimine-1.21.1-neoforge-1.4.0.jar",
   "file": "createultimine-1.21.1-neoforge-1.4.0.jar",
   "src": "Modrinth",
@@ -29,7 +36,7 @@
  },
  {
   "name": "curios-neoforge-9.6.1-1.21.1.jar",
-  "file": "curios-neoforge-9.6.1+1.21.1.jar",
+  "file": "curios-neoforge-9.6.1-1.21.1.jar",
   "src": "Modrinth",
   "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/8lywiRts/curios-neoforge-9.6.1%2B1.21.1.jar",
   "cat": "前置库"
@@ -37,8 +44,8 @@
  {
   "name": "ftb-library-neoforge-2101.1.40.jar",
   "file": "ftb-library-neoforge-2101.1.40.jar",
-  "src": "内置",
-  "url": "https://www.curseforge.com/minecraft/mc-mods/ftb-library-forge/files/9650381",
+  "src": "Modrinth",
+  "url": "https://mediafilez.forgecdn.net/files/9650/381/ftb-library-neoforge-2101.1.40.jar",
   "cat": "FTB 系列"
  },
  {
@@ -84,6 +91,13 @@
   "cat": "前置库"
  },
  {
+  "name": "lithostitched-1.8.1-neoforge-21.1.jar",
+  "file": "lithostitched-1.8.1-neoforge-21.1.jar",
+  "src": "Modrinth",
+  "url": "https://cdn.modrinth.com/data/XaDC71GB/versions/cZu4cHY3/lithostitched-1.8.1-neoforge-21.1.jar",
+  "cat": "机械生态"
+ },
+ {
   "name": "mechanicals-1.21.1-1.1.6.jar",
   "file": "mechanicals-1.21.1-1.1.6.jar",
   "src": "Modrinth",
@@ -105,6 +119,13 @@
   "cat": "前置库"
  },
  {
+  "name": "tectonic-3.0.28-neoforge-21.1.jar",
+  "file": "tectonic-3.0.28-neoforge-21.1.jar",
+  "src": "Modrinth",
+  "url": "https://cdn.modrinth.com/data/lWDHr9jE/versions/n4iyW7aB/tectonic-3.0.28-neoforge-21.1.jar",
+  "cat": "机械生态"
+ },
+ {
   "name": "Xaero的世界地图",
   "file": "xaeroworldmap-neoforge-1.21.1-1.47.0.jar",
   "src": "Modrinth",
@@ -119,10 +140,38 @@
   "cat": "界面显示"
  },
  {
+  "name": "即时加速 ImmediatelyFast 1.6.15+1.21.1-neoforge",
+  "file": "ImmediatelyFast-NeoForge-1.6.15+1.21.1.jar",
+  "src": "Modrinth",
+  "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/EJzmEPZV/ImmediatelyFast-NeoForge-1.6.15%2B1.21.1.jar",
+  "cat": "性能优化"
+ },
+ {
+  "name": "实体渲染机制优化",
+  "file": "entityculling-neoforge-1.12.2-mc1.21.1.jar",
+  "src": "Modrinth",
+  "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/8uamSG2K/entityculling-neoforge-1.12.2-mc1.21.1.jar",
+  "cat": "性能优化"
+ },
+ {
   "name": "机械动力",
   "file": "create-1.21.1-6.0.10.jar",
   "src": "Modrinth",
   "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/UjX6dr61/create-1.21.1-6.0.10.jar",
+  "cat": "机械生态"
+ },
+ {
+  "name": "机械动力：交易站点",
+  "file": "trading_floor-3.0.16.jar",
+  "src": "Modrinth",
+  "url": "https://cdn.modrinth.com/data/WROfLLvn/versions/K3nIvcWT/trading_floor-3.0.16.jar",
+  "cat": "机械生态"
+ },
+ {
+  "name": "机械动力：伪装方块+",
+  "file": "copycats-3.0.11+mc.1.21.1-neoforge.jar",
+  "src": "Modrinth",
+  "url": "https://cdn.modrinth.com/data/UT2M39wf/versions/zLlVJXf0/copycats-3.0.11%2Bmc.1.21.1-neoforge.jar",
   "cat": "机械生态"
  },
  {
@@ -154,52 +203,10 @@
   "cat": "机械生态"
  },
  {
-  "name": "机械动力：交易站点",
-  "file": "trading_floor-3.0.16.jar",
-  "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/WROfLLvn/versions/K3nIvcWT/trading_floor-3.0.16.jar",
-  "cat": "机械生态"
- },
- {
   "name": "机械动力：流体包裹",
   "file": "fluidlogistics-1.3.3-mc1.21.1.jar",
   "src": "Modrinth",
   "url": "https://cdn.modrinth.com/data/g4AWLVIr/versions/OrnAMJBN/fluidlogistics-1.3.3-mc1.21.1.jar",
-  "cat": "机械生态"
- },
- {
-  "name": "机械动力：龙+",
-  "file": "CreateDragonsPlus-1.11.9.jar",
-  "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/dzb1a5WV/versions/b0u9vk8C/CreateDragonsPlus-1.11.9.jar",
-  "cat": "机械生态"
- },
- {
-  "name": "机械动力：筛子",
-  "file": "createsifter-1.21.1-2.3.0.jar",
-  "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/r018adCw/versions/Z5bTlA6P/createsifter-1.21.1-2.3.0.jar",
-  "cat": "机械生态"
- },
- {
-  "name": "机械动力：生物科技",
-  "file": "create_biotech-1.21.1-2.0.1.jar",
-  "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/UW0IjVT0/versions/trH2kDWS/create_biotech-1.21.1-2.0.1.jar",
-  "cat": "机械生态"
- },
- {
-  "name": "机械动力：伪装方块+",
-  "file": "copycats-3.0.11+mc.1.21.1-neoforge.jar",
-  "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/UT2M39wf/versions/zLlVJXf0/copycats-3.0.11%2Bmc.1.21.1-neoforge.jar",
-  "cat": "机械生态"
- },
- {
-  "name": "机械动力：物品附加",
-  "file": "create-stuff-additions_neoforge-1.21.1_v2.1.5a.jar",
-  "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/aq9qUUQG/versions/jsZVY2a0/create-stuff-additions_neoforge-1.21.1_v2.1.5a.jar",
   "cat": "机械生态"
  },
  {
@@ -210,53 +217,39 @@
   "cat": "机械生态"
  },
  {
-  "name": "键位冲突显示",
-  "file": "Controlling-neoforge-1.21.1-19.0.7.jar",
+  "name": "机械动力：物品附加",
+  "file": "create-stuff-additions_neoforge-1.21.1_v2.1.5a.jar",
   "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/xv94TkTM/versions/oxEkNE0l/Controlling-neoforge-1.21.1-19.0.7.jar",
-  "cat": "界面显示"
+  "url": "https://cdn.modrinth.com/data/aq9qUUQG/versions/jsZVY2a0/create-stuff-additions_neoforge-1.21.1_v2.1.5a.jar",
+  "cat": "机械生态"
  },
  {
-  "name": "连锁破坏",
-  "file": "ftb-ultimine-neoforge-2101.1.15.jar",
-  "src": "内置",
-  "url": "https://www.curseforge.com/minecraft/mc-mods/ftb-ultimine/files/8231400",
-  "cat": "FTB 系列"
+  "name": "机械动力：生物科技",
+  "file": "create_biotech-1.21.1-2.0.1.jar",
+  "src": "Modrinth",
+  "url": "https://cdn.modrinth.com/data/UW0IjVT0/versions/trH2kDWS/create_biotech-1.21.1-2.0.1.jar",
+  "cat": "机械生态"
  },
  {
-  "name": "钠",
-  "file": "sodium-neoforge-0.8.14-beta.3+mc1.21.1.jar",
+  "name": "机械动力：筛子",
+  "file": "createsifter-1.21.1-2.3.0.jar",
   "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/AANobbMI/versions/sDssEy9Z/sodium-neoforge-0.8.14-beta.3%2Bmc1.21.1.jar",
-  "cat": "性能优化"
+  "url": "https://cdn.modrinth.com/data/r018adCw/versions/Z5bTlA6P/createsifter-1.21.1-2.3.0.jar",
+  "cat": "机械生态"
  },
  {
-  "name": "苹果皮",
-  "file": "appleskin-neoforge-mc1.21-3.0.9.jar",
+  "name": "机械动力：鸡蛋产线",
+  "file": "create_egg_production-1.1.0.jar",
   "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/uAKA6Laj/appleskin-neoforge-mc1.21-3.0.9.jar",
-  "cat": "界面显示"
+  "url": "https://cdn.modrinth.com/data/cVconmno/versions/ix0sktZJ/create_egg_production-1.1.0.jar",
+  "cat": "机械生态"
  },
  {
-  "name": "实体渲染机制优化",
-  "file": "entityculling-neoforge-1.12.2-mc1.21.1.jar",
+  "name": "机械动力：龙+",
+  "file": "CreateDragonsPlus-1.11.9.jar",
   "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/8uamSG2K/entityculling-neoforge-1.12.2-mc1.21.1.jar",
-  "cat": "性能优化"
- },
- {
-  "name": "输入法冲突修复",
-  "file": "IMBlocker-5.6.3-neoforge+1.20.6-1.21.8.jar",
-  "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/WMDesFsZ/versions/8WsuiiAC/IMBlocker-5.6.3-neoforge%2B1.20.6-1.21.8.jar",
-  "cat": "界面显示"
- },
- {
-  "name": "鼠标手势",
-  "file": "MouseTweaks-neoforge-mc1.21-2.26.1.jar",
-  "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/9I21YYxf/MouseTweaks-neoforge-mc1.21-2.26.1.jar",
-  "cat": "界面显示"
+  "url": "https://cdn.modrinth.com/data/dzb1a5WV/versions/b0u9vk8C/CreateDragonsPlus-1.11.9.jar",
+  "cat": "机械生态"
  },
  {
   "name": "犀牛",
@@ -273,13 +266,6 @@
   "cat": "界面显示"
  },
  {
-  "name": "铁氧体核心 FerriteCore 7.0.3-neoforge",
-  "file": "ferritecore-7.0.3-neoforge.jar",
-  "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/x7kQWVju/ferritecore-7.0.3-neoforge.jar",
-  "cat": "性能优化"
- },
- {
   "name": "现代修复 ModernFix 5.28.0+mc1.21.1",
   "file": "modernfix-neoforge-5.28.0+mc1.21.1.jar",
   "src": "Modrinth",
@@ -287,17 +273,10 @@
   "cat": "性能优化"
  },
  {
-  "name": "锂 Lithium mc1.21.1-0.15.4-neoforge",
-  "file": "lithium-neoforge-0.15.4+mc1.21.1.jar",
+  "name": "经验球合并 Clumps 19.0.0.1",
+  "file": "Clumps-neoforge-1.21.1-19.0.0.1.jar",
   "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/DDUrRVCA/lithium-neoforge-0.15.4%2Bmc1.21.1.jar",
-  "cat": "性能优化"
- },
- {
-  "name": "即时加速 ImmediatelyFast 1.6.15+1.21.1-neoforge",
-  "file": "ImmediatelyFast-NeoForge-1.6.15+1.21.1.jar",
-  "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/EJzmEPZV/ImmediatelyFast-NeoForge-1.6.15%2B1.21.1.jar",
+  "url": "https://cdn.modrinth.com/data/Wnxd13zP/versions/jo7lDoK4/Clumps-neoforge-1.21.1-19.0.0.1.jar",
   "cat": "性能优化"
  },
  {
@@ -308,11 +287,25 @@
   "cat": "前置库"
  },
  {
-  "name": "经验球合并 Clumps 19.0.0.1",
-  "file": "Clumps-neoforge-1.21.1-19.0.0.1.jar",
+  "name": "苹果皮",
+  "file": "appleskin-neoforge-mc1.21-3.0.9.jar",
   "src": "Modrinth",
-  "url": "https://cdn.modrinth.com/data/Wnxd13zP/versions/jo7lDoK4/Clumps-neoforge-1.21.1-19.0.0.1.jar",
-  "cat": "性能优化"
+  "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/uAKA6Laj/appleskin-neoforge-mc1.21-3.0.9.jar",
+  "cat": "界面显示"
+ },
+ {
+  "name": "输入法冲突修复",
+  "file": "IMBlocker-5.6.3-neoforge+1.20.6-1.21.8.jar",
+  "src": "Modrinth",
+  "url": "https://cdn.modrinth.com/data/WMDesFsZ/versions/8WsuiiAC/IMBlocker-5.6.3-neoforge%2B1.20.6-1.21.8.jar",
+  "cat": "界面显示"
+ },
+ {
+  "name": "连锁破坏",
+  "file": "ftb-ultimine-neoforge-2101.1.15.jar",
+  "src": "Modrinth",
+  "url": "https://mediafilez.forgecdn.net/files/8231/400/ftb-ultimine-neoforge-2101.1.15.jar",
+  "cat": "FTB 系列"
  },
  {
   "name": "配方多态 Polymorph 1.1.0+1.21.1",
@@ -320,5 +313,40 @@
   "src": "Modrinth",
   "url": "https://cdn.modrinth.com/data/tagwiZkJ/versions/VEburL70/polymorph-neoforge-1.1.0%2B1.21.1.jar",
   "cat": "前置库"
+ },
+ {
+  "name": "钠",
+  "file": "sodium-neoforge-0.8.14-beta.3+mc1.21.1.jar",
+  "src": "Modrinth",
+  "url": "https://cdn.modrinth.com/data/AANobbMI/versions/sDssEy9Z/sodium-neoforge-0.8.14-beta.3%2Bmc1.21.1.jar",
+  "cat": "性能优化"
+ },
+ {
+  "name": "铁氧体核心 FerriteCore 7.0.3-neoforge",
+  "file": "ferritecore-7.0.3-neoforge.jar",
+  "src": "Modrinth",
+  "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/x7kQWVju/ferritecore-7.0.3-neoforge.jar",
+  "cat": "性能优化"
+ },
+ {
+  "name": "锂 Lithium mc1.21.1-0.15.4-neoforge",
+  "file": "lithium-neoforge-0.15.4+mc1.21.1.jar",
+  "src": "Modrinth",
+  "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/DDUrRVCA/lithium-neoforge-0.15.4%2Bmc1.21.1.jar",
+  "cat": "性能优化"
+ },
+ {
+  "name": "键位冲突显示",
+  "file": "Controlling-neoforge-1.21.1-19.0.7.jar",
+  "src": "Modrinth",
+  "url": "https://cdn.modrinth.com/data/xv94TkTM/versions/oxEkNE0l/Controlling-neoforge-1.21.1-19.0.7.jar",
+  "cat": "界面显示"
+ },
+ {
+  "name": "鼠标手势",
+  "file": "MouseTweaks-neoforge-mc1.21-2.26.1.jar",
+  "src": "Modrinth",
+  "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/9I21YYxf/MouseTweaks-neoforge-mc1.21-2.26.1.jar",
+  "cat": "界面显示"
  }
 ]

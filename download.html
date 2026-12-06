@@ -73,7 +73,14 @@
 
 <script src="main.js" defer></script>
 <script>
-(async()=>{
+let _dlLastTag=null;
+function _dlToast(msg){
+  const t=document.createElement("div");
+  t.className="dl-toast"; t.textContent=msg; document.body.appendChild(t);
+  setTimeout(()=>t.classList.add("show"),30);
+  setTimeout(()=>{t.classList.remove("show"); setTimeout(()=>t.remove(),400);},6000);
+}
+async function loadDl(){
   const status=document.getElementById("dl-status");
   let rels=null;
   /* 回退链：GitHub API → 本地 site_data.json（预览/离线） → 内置静态值 */
@@ -124,7 +131,7 @@
     if(asset){
       document.getElementById("dl-name").textContent=asset.name;
       document.getElementById("dl-name2").textContent=asset.name;
-      document.getElementById("dl-size").textContent=(asset.size/1048576).toFixed(1)+" MB";
+      document.getElementById("dl-size").textContent=asset.size?(asset.size/1048576).toFixed(1)+" MB":"—";
       const btn=document.getElementById("dl-url");
       btn.href=asset.browser_download_url;
       btn.setAttribute("download","");
@@ -140,12 +147,17 @@
     if(stable) document.getElementById("dl-title").textContent="最新正式版";
     else document.getElementById("dl-title").textContent="最新版本";
     if(sha) document.getElementById("dl-sha1").textContent=sha[1];
-    status.textContent="✅ 实时同步最新 Release";
+    status.textContent="✅ 实时同步 · 每 4 分钟自动刷新";
+    const curTag=r.tag_name;
+    if(_dlLastTag && curTag!==_dlLastTag) _dlToast("🆕 已同步新版本 "+curTag+"，下载按钮已更新");
+    _dlLastTag=curTag;
   }catch(e){
     status.textContent="静态数据（预览环境）";
     status.className="tag brass";
   }
-})();
+}
+loadDl();
+setInterval(loadDl, 4*60*1000); /* 实时监测：每 4 分钟重新拉取，发版后无需刷新页面 */
 </script>
 </body>
 </html>

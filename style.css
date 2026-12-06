@@ -300,3 +300,10 @@ footer b{color:var(--ink)}
 .chat-link:hover{filter:brightness(1.15);transform:translate(-1px,-1px)}
 .chat-link:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(0,0,0,.3)}
 .chat-link[download]{background:var(--teal)}
+
+/* 下载页版本更新提示 */
+.dl-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:902;
+  background:var(--panel);color:var(--ink);font-size:13px;font-weight:bold;padding:10px 16px;
+  border:3px solid var(--line-dark);border-color:var(--line-light) var(--line-dark) var(--line-dark) var(--line-light);
+  box-shadow:var(--shadow);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+.dl-toast.show{opacity:1;transform:translate(-50%,0)}

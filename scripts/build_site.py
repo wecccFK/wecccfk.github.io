@@ -73,6 +73,7 @@ def main():
                 "prerelease": bool(rel.get("prerelease")),
                 "test": bool(re.search(r"(-by|-beta|-alpha|-test|-yp|-rc[0-9]*|-dev)$", rel.get("tag_name",""), re.I)) or bool(rel.get("prerelease")),
                 "url": a and a["browser_download_url"],
+                "size": a and round(a["size"] / 1048576, 1),
                 "release_url": rel.get("html_url"),
                 "body": rel.get("body") or "",
             })

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>下载整合包 · 重生之搞机之王</title>
-<meta name="description" content="下载重生之搞机之王整合包：最新正式版与测试版 .mrpack 直链、文件大小、SHA1 校验值与 PCL2 / HMCL 安装步骤。">
+<meta name="description" content="下载重生之搞机之王整合包：最新正式版与测试版 .mrpack 直链、服务器版开服包、文件大小、SHA1 校验值与 PCL2 / HMCL 安装步骤。">
 <meta name="theme-color" content="#12100d">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/style.css">
@@ -132,12 +132,36 @@
         </article>
       </div>
 
+      <!-- 服务器版（有 *-server.zip 附件时自动显示） -->
+      <article class="dl-card server" id="svCard" hidden style="margin-top:16px">
+        <div class="dl-head">
+          <span class="chip cat-ui">服务器版</span>
+          <h2 id="svTag">读取中…</h2>
+        </div>
+        <p class="dl-sub">开服专用：已预装 NeoForge 服务端与服务端模组（纯客户端模组已剔除），解压即开，无需再联网下载。</p>
+        <dl class="dl-meta">
+          <dt>文件</dt><dd class="mono" id="svFile">—</dd>
+          <dt>大小</dt><dd class="mono" id="svSize">—</dd>
+          <dt>SHA1</dt><dd class="mono" id="svSha">—</dd>
+          <dt>环境</dt><dd>Java 21 · 默认分配 4G 内存（<code>user_jvm_args.txt</code> 可改）</dd>
+        </dl>
+        <div class="dl-actions">
+          <a class="btn primary" id="svDl" href="https://github.com/benshaokkkkk/MC-CODE/releases"><span>下载服务器版</span></a>
+          <button class="btn ghost" id="svCopy" data-copy="" disabled>复制 SHA1</button>
+        </div>
+        <ol class="dl-steps">
+          <li>解压到任意路径（建议不含中文和空格）</li>
+          <li>Windows 双击 <code>run.bat</code>；Linux / macOS 执行 <code>./run.sh</code></li>
+          <li>看到 <code>Done</code> 即开服成功，默认端口 25565；玩家客户端需安装同版本整合包。详见包内《开服说明.txt》</li>
+        </ol>
+      </article>
+
       <!-- 校验 -->
       <div class="verify-box rv" style="margin-top:18px">
         <h3>校验文件完整性</h3>
         <p class="muted">下载后对比页面上的 SHA1，一致说明文件完整。Windows PowerShell：</p>
         <pre><code>Get-FileHash .\chongsheng-gaoji-zhiwang-*.mrpack -Algorithm SHA1</code></pre>
-        <p class="dim" style="margin-top:10px">macOS / Linux：<code>shasum -a 1 文件名.mrpack</code></p>
+        <p class="dim" style="margin-top:10px">macOS / Linux：<code>shasum -a 1 文件名.mrpack</code>；服务器版把文件名换成对应的 <code>-server.zip</code> 即可</p>
         <button class="btn ghost sm" id="verifyCmd" style="margin-top:12px"
           data-cmd="Get-FileHash .\chongsheng-gaoji-zhiwang-*.mrpack -Algorithm SHA1">复制校验命令</button>
       </div>
@@ -181,8 +205,8 @@
       </div>
       <div class="feat-grid">
         <article class="feat-card"><span class="feat-ico">🎨</span><h3>材质包不随包分发</h3><p>零雾构想、cym create PBR、CozyUI 需自行下载，放进实例目录的 <code>resourcepacks/</code>。</p></article>
-        <article class="feat-card"><span class="feat-ico">🌐</span><h3>首次启动要联网</h3><p>模组在首次启动时从 Modrinth 下载。两个 FTB 模组已内置，不需要额外下载。</p></article>
-        <article class="feat-card"><span class="feat-ico">💾</span><h3>升级前备份存档</h3><p>1.2.0 不改变存档结构，但跨版本升级前备份一次总是没错。</p></article>
+        <article class="feat-card"><span class="feat-ico">🌐</span><h3>首次启动要联网</h3><p>模组在首次启动时自动下载：大部分走 Modrinth，FTB 系列等少数模组走 CurseForge 直链，同样自动完成。</p></article>
+        <article class="feat-card"><span class="feat-ico">💾</span><h3>升级前备份存档</h3><p>跨版本升级可能增删模组，被移除模组的方块和物品会从旧存档中消失。升级前务必备份，具体变动见更新日志。</p></article>
       </div>
     </div>
   </section>

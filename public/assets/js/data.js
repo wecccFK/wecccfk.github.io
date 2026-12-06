@@ -237,9 +237,23 @@
   }
 
   /* ---------- Release 清洗 ---------- */
+  // 整合包 SHA1：取第一条不属于服务器版的 SHA1 行
   function shaOf(body) {
-    const m = String(body || '').match(/SHA1[：:]\s*`?([0-9a-f]{40})`?/i);
-    return m ? m[1] : '';
+    for (const line of String(body || '').split(/\r?\n/)) {
+      if (/服务器|server/i.test(line)) continue;
+      const m = line.match(/SHA1[：:]\s*`?([0-9a-f]{40})`?/i);
+      if (m) return m[1];
+    }
+    return '';
+  }
+  // 服务器版 SHA1：含「服务器 / server」字样的 SHA1 行
+  function serverShaOf(body) {
+    for (const line of String(body || '').split(/\r?\n/)) {
+      if (!/服务器|server/i.test(line)) continue;
+      const m = line.match(/SHA1[：:]\s*`?([0-9a-f]{40})`?/i);
+      if (m) return m[1];
+    }
+    return '';
   }
   function normalizeReleases(list) {
     return (list || [])
@@ -247,7 +261,8 @@
       .map((r) => {
         const assets = r.assets || [];
         const mrpack = assets.find((a) => /\.mrpack$/i.test(a.name));
-        const zip = assets.find((a) => /\.zip$/i.test(a.name));
+        const server = assets.find((a) => /-server\.zip$/i.test(a.name));
+        const zip = assets.find((a) => /\.zip$/i.test(a.name) && a !== server) || null;
         const main = mrpack || zip || null;
         const isTest = TEST_RE.test(r.tag_name || '') || !!r.prerelease;
         return {
@@ -263,6 +278,8 @@
           mrpack: mrpack ? { name: mrpack.name, size: mrpack.size, url: mrpack.browser_download_url } : null,
           zip: zip ? { name: zip.name, size: zip.size, url: zip.browser_download_url } : null,
           asset: main ? { name: main.name, size: main.size, url: main.browser_download_url } : null,
+          server: server ? { name: server.name, size: server.size, url: server.browser_download_url } : null,
+          serverSha1: server ? serverShaOf(r.body) : '',
           hasPack: !!mrpack,
           downloads: assets.reduce((s, a) => s + (a.download_count || 0), 0),
         };

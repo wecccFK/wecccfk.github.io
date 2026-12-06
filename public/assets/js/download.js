@@ -50,6 +50,35 @@
     }
   }
 
+  /* 服务器版：仅当最新正式版 Release 附带 *-server.zip 时显示 */
+  function fillServer(r) {
+    const card = $('#svCard');
+    if (!card) return;
+    const sv = r && r.server;
+    card.hidden = !sv;
+    if (!sv) return;
+    const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+    set('#svTag', r.tag);
+    set('#svFile', sv.name);
+    set('#svSize', R.fmt.size(sv.size));
+    const sha = $('#svSha');
+    if (sha) {
+      sha.textContent = r.serverSha1 || '发布说明里没有服务器版 SHA1';
+      sha.parentElement.classList.toggle('na', !r.serverSha1);
+    }
+    const copyBtn = $('#svCopy');
+    if (copyBtn) {
+      copyBtn.disabled = !r.serverSha1;
+      copyBtn.dataset.copy = r.serverSha1 || '';
+      copyBtn.dataset.copyLabel = '服务器版 SHA1 已复制';
+    }
+    const dl = $('#svDl');
+    if (dl) {
+      dl.href = sv.url; dl.setAttribute('download', '');
+      dl.querySelector('span').textContent = `下载服务器版 ${r.tag}`;
+    }
+  }
+
   async function load(manual) {
     let rels = [];
     try {
@@ -67,6 +96,7 @@
       testCard.hidden = !test;
       if (test) fillCard(test, 'te');
     }
+    fillServer(stable);
     const heroBtn = $('#heroDownload');
     if (heroBtn && stable && stable.hasPack) {
       heroBtn.href = stable.mrpack.url;

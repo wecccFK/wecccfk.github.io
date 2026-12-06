@@ -299,6 +299,28 @@ const CHAT_URL = "https://chat.web-tools.top"; /* packmate Worker（Cloudflare�
     b.className="chat-bubble "+(who==="me"?"chat-me":"chat-bot");
     b.textContent=text||""; msgs.appendChild(b); scroll(); return b;
   };
+  /* 富文本：AI 回复里的链接 → 像素按钮（先转义防注入，再识别 URL） */
+  const _esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const _label=u=>{
+    if(/\.mrpack([?#]|$)/i.test(u)) return "⬇ 直接下载整合包";
+    if(/github\.com\/[^/]+\/[^/]+\/releases/i.test(u)) return "Releases 页 ↗";
+    if(/github\.com\/[^/]+\/[^/]+\/issues/i.test(u)) return "去 Issues 反馈 ↗";
+    if(/space\.bilibili\.com/i.test(u)) return "B站主页 ↗";
+    return "打开链接 ↗";
+  };
+  function renderRich(el, text){
+    let html=_esc(text||"");
+    /* Markdown 链接 [文字](url) → 按钮 */
+    html=html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (mm,t,u)=>`\u0000L|${t}|${u}\u0000`);
+    /* 裸 URL → 按钮（排除中文标点尾部；句尾 ASCII 点按是否为域名/扩展名判断） */
+    html=html.replace(/https?:\/\/[^\s<>"'）」』。，；！？、]+/g, mm=>{
+      const u=mm.replace(/[.,;:!?)\]]+$/, ""); /* 句尾 ASCII 标点一律是句子的一部分，剥离 */
+      return `\u0000L|${_label(u)}|${u}\u0000`;
+    });
+    html=html.replace(/\u0000L\|([^|\u0000]+)\|([^\u0000]+)\u0000/g,
+      (mm,t,u)=>`<a class="chat-link" href="${u}" target="_blank" rel="noopener noreferrer"${/\.mrpack([?#]|$)/i.test(u)?' download':''}>${t}</a>`);
+    el.innerHTML=html; scroll();
+  }
   bubble("bot","你好！我是整合包官网助手小机 🤖\n版本、安装、模组、配置都可以问我～");
 
   /* 连接状态探测 */
@@ -348,7 +370,7 @@ const CHAT_URL = "https://chat.web-tools.top"; /* packmate Worker（Cloudflare�
         }
       }
       if(!reply) reply="（这次没想出回答，换个问法试试？）";
-      bot.textContent=reply; hist.push({role:"assistant",content:reply.slice(0,600)});
+      renderRich(bot, reply); hist.push({role:"assistant",content:reply.slice(0,600)});
       status.textContent="✅ 已连接"; status.className="tag green";
     }catch(err){
       bot.textContent="⚠️ "+(err.message||"连接失败，可以去 GitHub Issues 提问");

@@ -291,3 +291,12 @@ footer b{color:var(--ink)}
 .chat-send{cursor:pointer;width:40px;background:var(--brass-dk);color:#fff;font-size:16px;
   border:2px solid var(--line-dark);border-color:var(--line-light) var(--line-dark) var(--line-dark) var(--line-light)}
 .chat-send:hover{filter:brightness(1.15)}
+
+.chat-link{display:inline-flex;align-items:center;gap:4px;margin:3px 4px 1px 0;padding:5px 10px;
+  font-size:12px;font-weight:bold;letter-spacing:1px;text-decoration:none;color:#fff;
+  background:var(--brass-dk);border:2px solid var(--line-dark);
+  border-color:var(--line-light) var(--line-dark) var(--line-dark) var(--line-light);
+  box-shadow:2px 2px 0 rgba(0,0,0,.3)}
+.chat-link:hover{filter:brightness(1.15);transform:translate(-1px,-1px)}
+.chat-link:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(0,0,0,.3)}
+.chat-link[download]{background:var(--teal)}

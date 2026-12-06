@@ -82,7 +82,7 @@ async function loadVersions(){
   }catch(e){}
   if(!VERSIONS){
     try{
-      const res=await fetch("site_data.json");
+      const res=await fetch("site_data.json?t="+Date.now());
       if(res.ok){ const d=await res.json();
         VERSIONS=(d.releases||[]).map(r=>{const dd=r.published_at?new Date(r.published_at):null;const ds=dd?dd.getFullYear()+"-"+String(dd.getMonth()+1).padStart(2,"0")+"-"+String(dd.getDate()).padStart(2,"0"):(r.date||"");return {g:"版本",t:r.tag,d:ds,url:"changelog.html",k:r.tag};});
       }
@@ -121,7 +121,7 @@ window.__loadMods = async function(branch){
   /* 仅 main 分支失败时回退到本地构建快照 */
   if(!out.length && branch === "main"){
     try{
-      const res = await fetch("mods_data.json");
+      const res = await fetch("mods_data.json?t="+Date.now());
       out = res.ok ? await res.json() : [];
     }catch(e){ out = []; }
   }
@@ -207,10 +207,10 @@ document.addEventListener("keydown", e => {
 const cgrid = document.getElementById("contribGrid");
 if(cgrid){
   const FALLBACK = [
-    {login:"wecccFK", sub:"HUke · 整合包源码与发布", url:"https://github.com/wecccFK",
+    {login:"wecccFK", sub:"网站建设与发布", url:"https://github.com/wecccFK",
      avatar:"https://avatars.githubusercontent.com/u/177392384?v=4"},
-    {login:"benshaokkkkk", sub:"仓库所有者 · 配置调优", url:"https://github.com/benshaokkkkk",
-     avatar:"https://avatars.githubusercontent.com/u/168234660?v=4"},
+    {login:"benshaokkkkk", sub:"作者 · 仓库所有者", url:"https://github.com/benshaokkkkk",
+     bili:"https://space.bilibili.com/3493107360336704", avatar:"https://avatars.githubusercontent.com/u/168234660?v=4"},
     {login:"AI Assistant", sub:"特邀 · by版本 性能优化", url:null, avatar:null},
   ];
   function renderContrib(list, live){
@@ -219,6 +219,9 @@ if(cgrid){
         ? `<img src="${c.avatar}" alt="" onerror="this.outerHTML=__pixelAvatar('${esc(c.login[0].toUpperCase())}')">`
         : `<span class="cavatar">${esc(c.login[0].toUpperCase())}</span>`;
       const extra = c.contributions ? `<small>${c.contributions} 次提交</small>` : "";
+      const biliLink = c.bili ? `<small><a class="bili-link" href="${c.bili}" target="_blank" rel="noopener">B站主页 ↗</a></small>` : "";
+      if(c.bili && c.url) return `<span class="ccard panel">
+        ${inner}<span><b><a href="${c.url}" target="_blank" rel="noopener">${esc(c.login)}</a></b><small>${esc(c.sub)}</small>${extra}${biliLink}</span></span>`;
       return `<a class="ccard panel" ${c.url ? `href="${c.url}" target="_blank" rel="noopener"` : ""}>
         ${inner}<span><b>${esc(c.login)}</b><small>${esc(c.sub)}</small>${extra}</span></a>`;
     }).join("");
@@ -232,7 +235,8 @@ if(cgrid){
       if(!Array.isArray(list) || !list.length) throw 0;
       renderContrib(list.map(c => ({
         login:c.login, url:c.html_url, avatar:c.avatar_url, contributions:c.contributions,
-        sub: c.login === "wecccFK" ? "HUke · 整合包源码与发布" : "仓库贡献者",
+        sub: c.login === "wecccFK" ? "网站建设与发布" : (c.login === "benshaokkkkk" ? "作者 · 仓库所有者" : "仓库贡献者"),
+        bili: c.login === "benshaokkkkk" ? "https://space.bilibili.com/3493107360336704" : null,
       })), true);
     }).catch(() => {});
 }
@@ -262,4 +266,126 @@ document.querySelectorAll("nav a.l").forEach(a => {
   const p = href.split("#")[0];
   if(p && p === here && !href.includes("#")) a.classList.add("on");
 });
+})();
+
+/* ---------- AI 助手「大鹏鸟」（全站悬浮，代理: packmate Worker） ---------- */
+const CHAT_URL = "https://chat.web-tools.top"; /* packmate Worker（Cloudflare） */
+(function(){
+  if(CHAT_URL.includes("CHANGEME")) return; /* Worker 未部署前不激活 */
+  if(document.getElementById("chatFab")) return;
+
+  const fab=document.createElement("button");
+  fab.id="chatFab"; fab.className="chat-fab"; fab.title="AI 助手 大鹏鸟"; fab.textContent="🦅";
+  document.body.appendChild(fab);
+
+  const panel=document.createElement("div");
+  panel.id="chatPanel"; panel.className="chat-panel"; panel.hidden=true;
+  panel.innerHTML=`
+    <div class="chat-head"><b>🦅 大鹏鸟 · AI 助手</b><span class="tag brass" id="chatStatus">连接中…</span>
+      <button class="chat-x" id="chatClose" title="关闭">✕</button></div>
+    <div class="chat-msgs" id="chatMsgs"></div>
+    <div class="chat-chips" id="chatChips"></div>
+    <div class="chat-input"><input id="chatText" maxlength="300" placeholder="问点什么…（Enter 发送）"><button class="chat-send" id="chatSend">➤</button></div>`;
+  document.body.appendChild(panel);
+
+  const msgs=panel.querySelector("#chatMsgs"), status=panel.querySelector("#chatStatus"),
+        input=panel.querySelector("#chatText"), hist=[];
+  const CHIPS=["最低配置？","怎么安装？","最新版本？","有哪些模组？"];
+  panel.querySelector("#chatChips").innerHTML=CHIPS.map(c=>`<button class="chip" data-q="${c}">${c}</button>`).join("");
+
+  const scroll=()=>{ msgs.scrollTop=msgs.scrollHeight; };
+  const bubble=(who,text)=>{
+    const b=document.createElement("div");
+    b.className="chat-bubble "+(who==="me"?"chat-me":"chat-bot");
+    b.textContent=text||""; msgs.appendChild(b); scroll(); return b;
+  };
+  /* 富文本：AI 回复里的链接 → 像素按钮（先转义防注入，再识别 URL） */
+  const _esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const _label=u=>{
+    if(/\.mrpack([?#]|$)/i.test(u)) return "⬇ 直接下载整合包";
+    if(/wecccfk\.github\.io\/mods\.html/i.test(u)) return "模组图鉴 ↗";
+    if(/wecccfk\.github\.io\/download\.html/i.test(u)) return "下载页 ↗";
+    if(/wecccfk\.github\.io\/changelog\.html/i.test(u)) return "更新日志 ↗";
+    if(/^https:\/\/wecccfk\.github\.io\/?$/i.test(u)) return "官网首页 ↗";
+    if(/mc\.web-tools\.top/i.test(u)) return "官网镜像 ↗";
+    if(/github\.com\/[^/]+\/[^/]+\/releases/i.test(u)) return "Releases 页 ↗";
+    if(/github\.com\/[^/]+\/[^/]+\/issues/i.test(u)) return "去 Issues 反馈 ↗";
+    if(/space\.bilibili\.com/i.test(u)) return "B站主页 ↗";
+    return "打开链接 ↗";
+  };
+  function renderRich(el, text){
+    let html=_esc(text||"");
+    /* Markdown 链接 [文字](url) → 按钮 */
+    html=html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (mm,t,u)=>`\u0000L|${t}|${u}\u0000`);
+    /* 裸 URL → 按钮（排除中文标点尾部；句尾 ASCII 点按是否为域名/扩展名判断） */
+    html=html.replace(/https?:\/\/[^\s<>"'）」』。，；！？、]+/g, mm=>{
+      const u=mm.replace(/[.,;:!?)\]]+$/, ""); /* 句尾 ASCII 标点一律是句子的一部分，剥离 */
+      return `\u0000L|${_label(u)}|${u}\u0000`;
+    });
+    html=html.replace(/\u0000L\|([^|\u0000]+)\|([^\u0000]+)\u0000/g,
+      (mm,t,u)=>`<a class="chat-link" href="${u}" target="_blank" rel="noopener noreferrer"${/\.mrpack([?#]|$)/i.test(u)?' download':''}>${t}</a>`);
+    el.innerHTML=html; scroll();
+  }
+  bubble("bot","你好！我是整合包官网助手大鹏鸟 🦅\n版本、安装、模组、配置都可以问我～");
+
+  /* 连接状态探测 */
+  fetch(CHAT_URL+"/health").then(r=>r.ok?(status.textContent="✅ 已连接",status.className="tag green")
+                                       :Promise.reject()).catch(()=>{ status.textContent="⚠️ 暂不可用"; status.className="tag red"; });
+
+  const toggle=v=>{ panel.hidden=typeof v==="boolean"?v:!panel.hidden;
+    if(!panel.hidden){ input.focus(); scroll(); } };
+  fab.addEventListener("click",()=>toggle());
+  panel.querySelector("#chatClose").addEventListener("click",()=>toggle(true));
+  panel.querySelectorAll(".chip").forEach(ch=>ch.addEventListener("click",()=>{ input.value=ch.dataset.q; send(); }));
+
+  let busy=false;
+  async function send(){
+    const text=input.value.trim();
+    if(!text||busy) return;
+    input.value="";
+    bubble("me",text);
+    const bot=bubble("bot","…");
+    busy=true; status.textContent="思考中…"; status.className="tag brass";
+    hist.push({role:"user",content:text});
+    try{
+      const res=await fetch(CHAT_URL+"/api/chat",{
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({messages:hist.slice(-8),stream:true})});
+      if(!res.ok){
+        let m="AI 服务暂时不可用，稍后再试～";
+        try{ const j=await res.json(); if(j.message) m=j.message; }catch(e){}
+        throw new Error(m);
+      }
+      /* SSE 流式打字机（跳过 reasoning_content，只渲染正式回答） */
+      const reader=res.body.getReader(), dec=new TextDecoder();
+      let buf="", reply="";
+      while(true){
+        const {done,value}=await reader.read(); if(done) break;
+        buf+=dec.decode(value,{stream:true});
+        const lines=buf.split("\n"); buf=lines.pop();
+        for(const line of lines){
+          if(!line.startsWith("data:")) continue;
+          const p=line.slice(5).trim();
+          if(p==="[DONE]") continue;
+          try{
+            const j=JSON.parse(p);
+            const d=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;
+            if(d){ reply+=d; bot.textContent=reply; scroll(); }
+          }catch(e){}
+        }
+      }
+      if(!reply) reply="（这次没想出回答，换个问法试试？）";
+      renderRich(bot, reply); hist.push({role:"assistant",content:reply.slice(0,600)});
+      status.textContent="✅ 已连接"; status.className="tag green";
+    }catch(err){
+      const netFail = /Failed to fetch|NetworkError|Load failed/i.test(String(err&&err.message));
+      bot.textContent = netFail
+        ? "⚠️ 连不上 AI 服务。如果你在预览/本地环境打开，部署后从官网访问即可；官网直连也失败的话稍后再试，或去 GitHub Issues 提问。"
+        : "⚠️ "+(err.message||"连接失败，可以去 GitHub Issues 提问");
+      status.textContent="⚠️ 暂不可用"; status.className="tag red";
+      hist.pop();
+    }finally{ busy=false; scroll(); }
+  }
+  panel.querySelector("#chatSend").addEventListener("click",send);
+  input.addEventListener("keydown",e=>{ if(e.key==="Enter") send(); });
 })();

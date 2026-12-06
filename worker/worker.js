@@ -40,8 +40,8 @@ async function buildContext() {
   const [pack, manifest, sd, modsData, atomText, apiRel] = await Promise.all([
     gh(`https://raw.githubusercontent.com/${REPO}/main/source/pack.json`),
     gh(`https://raw.githubusercontent.com/${REPO}/main/source/mods.manifest.json`),
-    gh("https://wecccfk.github.io/site_data.json"),
-    gh("https://wecccfk.github.io/mods_data.json"),
+    gh(`https://wecccfk.github.io/site_data.json?r=${Date.now()}`), /* 穿透 github.io CDN 10 分钟缓存 */
+    gh(`https://wecccfk.github.io/mods_data.json?r=${Date.now()}`),
     fetch(`https://github.com/${REPO}/releases.atom`).then(r => r.ok ? r.text() : null).catch(() => null),
     gh(`https://api.github.com/repos/${REPO}/releases?per_page=10`, { headers: { Accept: "application/vnd.github+json" } }).catch(() => null),
   ]);

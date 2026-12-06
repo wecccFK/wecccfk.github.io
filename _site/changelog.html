@@ -34,7 +34,7 @@
 </div></section>
 
 <footer>
-  <p><b>重生之搞机之王</b> · by <b>wecccFK</b> &amp; <b>benshaokkkkk</b></p>
+  <p><b>重生之搞机之王</b> · 作者 <a href="https://github.com/benshaokkkkk" target="_blank" rel="noopener"><b>benshaokkkkk</b></a> · <a href="https://space.bilibili.com/3493107360336704" target="_blank" rel="noopener">B站主页 ↗</a> · 网站 <b>wecccFK</b></p>
   <p style="margin-top:6px"><a href="https://github.com/benshaokkkkk/MC-CODE/releases" target="_blank" rel="noopener">GitHub Releases</a> · 以 Create 之名，重启工业浪漫</p>
 </footer>
 
@@ -43,7 +43,7 @@
 (async()=>{
   const status=document.getElementById("tl-status");
   const box=document.getElementById("tlbox");
-  const TEST_RE=/(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$/i;
+  const TEST_RE=/(-by|-beta|-alpha|-test|-yp|-rc[0-9]*|-dev)$/i;
   let rels=null, source="api";
 
   /* 数据源 1：GitHub API（实时） */
@@ -55,7 +55,7 @@
   /* 数据源 2：site_data.json（构建脚本自动生成，30 分钟内新鲜） */
   if(!rels){
     try{
-      const res=await fetch("site_data.json");
+      const res=await fetch("site_data.json?t="+Date.now());
       if(res.ok){
         const d=await res.json();
         if((d.releases||[]).length){

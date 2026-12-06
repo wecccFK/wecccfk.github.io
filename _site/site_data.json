@@ -27,6 +27,16 @@
  },
  "releases": [
   {
+   "tag": "v1.2.0-yp",
+   "date": "2026-12-06",
+   "published_at": "2026-12-06T05:11:53Z",
+   "prerelease": true,
+   "test": true,
+   "url": "https://github.com/benshaokkkkk/MC-CODE/releases/download/v1.2.0-yp/chongsheng-gaoji-zhiwang-1.2.0-yp.mrpack",
+   "release_url": "https://github.com/benshaokkkkk/MC-CODE/releases/tag/v1.2.0-yp",
+   "body": "YP 特色内容测试线 · 测试版（MC 1.21.1 / NeoForge 21.1.268 / Create 6.0.10）\n\nSHA1：`5e4b1494a8a611e2579a8cc8d62b7a62b0babbf7`\n\n- 新增：机械动力：鸡蛋产线、机械动力：终极工厂、Tectonic、Lithostitched\n- 移除：机械动力：筛子、机械动力：物品附加、FerriteCore、ModernFix、Lithium、ImmediatelyFast、Colorwheel、Clumps、Polymorph\n- 41 个模组（39 Modrinth + 2 CurseForge），Complementary Reimagined r5.10 光影安装时自动下载\n- 同步 1.2.0 配置、KubeJS 脚本与 options.txt；mods.manifest.json / pack.json 更新至 1.2.0-yp\n\n安装：把 chongsheng-gaoji-zhiwang-1.2.0-yp.mrpack 拖进 PCL2 / HMCL 窗口即可。"
+  },
+  {
    "tag": "v1.1.0",
    "date": "2026-12-05",
    "published_at": "2026-12-05T17:26:09Z",

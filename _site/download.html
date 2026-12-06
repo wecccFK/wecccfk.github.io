@@ -42,7 +42,7 @@
       <ol class="steps">
         <li>下载 <b id="dl-name2">…</b></li>
         <li>把文件<b>直接拖进 PCL2 / HMCL</b> 启动器窗口</li>
-        <li>按提示确认，等待自动下载 44 个模组 → <b>开玩！</b></li>
+        <li>按提示确认，等待模组自动下载 → <b>开玩！</b></li>
       </ol>
       <div style="margin-top:18px">
         <a class="mcbtn" id="dl-url" href="https://github.com/benshaokkkkk/MC-CODE/releases" >⬇ 读取中…</a>
@@ -61,13 +61,13 @@
         <tr><td>发布日期</td><td id="dl-date">读取中…</td></tr>
         <tr><td>前置</td><td>MC 1.21.1 + NeoForge 21.1.268（启动器自动装）</td></tr>
       </table>
-      <p style="margin-top:10px">⚠️ 材质包（零雾构想 / cym PBR / CozyUI）不随包分发，需自行下载放入 <code>resourcepacks/</code>。首次启动自动从 Modrinth 下载 44 个模组；2 个 FTB 模组已内置。</p>
+      <p style="margin-top:10px">⚠️ 材质包（零雾构想 / cym PBR / CozyUI）不随包分发，需自行下载放入 <code>resourcepacks/</code>。首次启动会自动从 Modrinth 下载全部模组；FTB 相关模组已内置。</p>
     </div>
   </div>
 </div></section>
 
 <footer>
-  <p><b>重生之搞机之王</b> · by <b>wecccFK</b> &amp; <b>benshaokkkkk</b></p>
+  <p><b>重生之搞机之王</b> · 作者 <a href="https://github.com/benshaokkkkk" target="_blank" rel="noopener"><b>benshaokkkkk</b></a> · <a href="https://space.bilibili.com/3493107360336704" target="_blank" rel="noopener">B站主页 ↗</a> · 网站 <b>wecccFK</b></p>
   <p style="margin-top:6px"><a href="https://github.com/benshaokkkkk/MC-CODE" target="_blank" rel="noopener">GitHub 仓库</a> · 以 Create 之名，重启工业浪漫</p>
 </footer>
 
@@ -83,7 +83,7 @@
   }catch(e){}
   if(!rels){
     try{
-      const res=await fetch("site_data.json");
+      const res=await fetch("site_data.json?t="+Date.now());
       if(res.ok){
         const d=await res.json();
         rels=(d.releases||[]).map(r=>({tag_name:r.tag,published_at:r.published_at||(r.date&&r.date+"T00:00:00Z"),
@@ -95,18 +95,18 @@
   }
   if(!rels||rels.length===0){ /* 两级数据源都失败：保留内置静态时间线/文件信息 */ }
   try{
-    const TEST_RE=/(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$/i;
+    const TEST_RE=/(-by|-beta|-alpha|-test|-yp|-rc[0-9]*|-dev)$/i;
     const pick=list=>list.find(x=>!x.draft&&(x.assets||[]).some(a=>a.name.endsWith(".mrpack")));
     const stable=pick(rels.filter(x=>!TEST_RE.test(x.tag_name)&&!x.prerelease));
     const testing=pick(rels.filter(x=>TEST_RE.test(x.tag_name)||x.prerelease));
     const shaOf=r=>(r.body||"").match(/SHA1[：:]\s*`?([0-9a-f]{40})/i);
+    const _fd=t=>{if(!t)return"—";const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 
     /* 顶部：最新测试版（若有） */
     if(testing){
       const a=(testing.assets||[]).find(x=>x.name.endsWith(".mrpack"));
       document.getElementById("testver").hidden=false;
       document.getElementById("tv-tag").textContent=testing.tag_name;
-      const _fd=t=>{if(!t)return"—";const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
     document.getElementById("tv-date").textContent=_fd(testing.published_at)+" 发布";
       if(a) document.getElementById("tv-url").href=a.browser_download_url;
     }
@@ -128,6 +128,7 @@
       const btn=document.getElementById("dl-url");
       btn.href=asset.browser_download_url;
       btn.setAttribute("download","");
+      btn.textContent="⬇ 直接下载 "+r.tag_name;
       document.getElementById("dl-alt").href=r.html_url;
     }else{
       const btn=document.getElementById("dl-url");

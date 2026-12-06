@@ -267,3 +267,95 @@ document.querySelectorAll("nav a.l").forEach(a => {
   if(p && p === here && !href.includes("#")) a.classList.add("on");
 });
 })();
+
+/* ---------- AI 助手「小机」（全站悬浮，代理: packmate Worker） ---------- */
+const CHAT_URL = "https://chat.web-tools.top"; /* packmate Worker（Cloudflare） */
+(function(){
+  if(CHAT_URL.includes("CHANGEME")) return; /* Worker 未部署前不激活 */
+  if(document.getElementById("chatFab")) return;
+
+  const fab=document.createElement("button");
+  fab.id="chatFab"; fab.className="chat-fab"; fab.title="AI 助手 小机"; fab.textContent="🤖";
+  document.body.appendChild(fab);
+
+  const panel=document.createElement("div");
+  panel.id="chatPanel"; panel.className="chat-panel"; panel.hidden=true;
+  panel.innerHTML=`
+    <div class="chat-head"><b>🤖 小机 · AI 助手</b><span class="tag brass" id="chatStatus">连接中…</span>
+      <button class="chat-x" id="chatClose" title="关闭">✕</button></div>
+    <div class="chat-msgs" id="chatMsgs"></div>
+    <div class="chat-chips" id="chatChips"></div>
+    <div class="chat-input"><input id="chatText" maxlength="300" placeholder="问点什么…（Enter 发送）"><button class="chat-send" id="chatSend">➤</button></div>`;
+  document.body.appendChild(panel);
+
+  const msgs=panel.querySelector("#chatMsgs"), status=panel.querySelector("#chatStatus"),
+        input=panel.querySelector("#chatText"), hist=[];
+  const CHIPS=["最低配置？","怎么安装？","最新版本？","有哪些模组？"];
+  panel.querySelector("#chatChips").innerHTML=CHIPS.map(c=>`<button class="chip" data-q="${c}">${c}</button>`).join("");
+
+  const scroll=()=>{ msgs.scrollTop=msgs.scrollHeight; };
+  const bubble=(who,text)=>{
+    const b=document.createElement("div");
+    b.className="chat-bubble "+(who==="me"?"chat-me":"chat-bot");
+    b.textContent=text||""; msgs.appendChild(b); scroll(); return b;
+  };
+  bubble("bot","你好！我是整合包官网助手小机 🤖\n版本、安装、模组、配置都可以问我～");
+
+  /* 连接状态探测 */
+  fetch(CHAT_URL+"/health").then(r=>r.ok?(status.textContent="✅ 已连接",status.className="tag green")
+                                       :Promise.reject()).catch(()=>{ status.textContent="⚠️ 暂不可用"; status.className="tag red"; });
+
+  const toggle=v=>{ panel.hidden=typeof v==="boolean"?v:!panel.hidden;
+    if(!panel.hidden){ input.focus(); scroll(); } };
+  fab.addEventListener("click",()=>toggle());
+  panel.querySelector("#chatClose").addEventListener("click",()=>toggle(true));
+  panel.querySelectorAll(".chip").forEach(ch=>ch.addEventListener("click",()=>{ input.value=ch.dataset.q; send(); }));
+
+  let busy=false;
+  async function send(){
+    const text=input.value.trim();
+    if(!text||busy) return;
+    input.value="";
+    bubble("me",text);
+    const bot=bubble("bot","…");
+    busy=true; status.textContent="思考中…"; status.className="tag brass";
+    hist.push({role:"user",content:text});
+    try{
+      const res=await fetch(CHAT_URL+"/api/chat",{
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({messages:hist.slice(-8),stream:true})});
+      if(!res.ok){
+        let m="AI 服务暂时不可用，稍后再试～";
+        try{ const j=await res.json(); if(j.message) m=j.message; }catch(e){}
+        throw new Error(m);
+      }
+      /* SSE 流式打字机（跳过 reasoning_content，只渲染正式回答） */
+      const reader=res.body.getReader(), dec=new TextDecoder();
+      let buf="", reply="";
+      while(true){
+        const {done,value}=await reader.read(); if(done) break;
+        buf+=dec.decode(value,{stream:true});
+        const lines=buf.split("\n"); buf=lines.pop();
+        for(const line of lines){
+          if(!line.startsWith("data:")) continue;
+          const p=line.slice(5).trim();
+          if(p==="[DONE]") continue;
+          try{
+            const j=JSON.parse(p);
+            const d=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;
+            if(d){ reply+=d; bot.textContent=reply; scroll(); }
+          }catch(e){}
+        }
+      }
+      if(!reply) reply="（这次没想出回答，换个问法试试？）";
+      bot.textContent=reply; hist.push({role:"assistant",content:reply.slice(0,600)});
+      status.textContent="✅ 已连接"; status.className="tag green";
+    }catch(err){
+      bot.textContent="⚠️ "+(err.message||"连接失败，可以去 GitHub Issues 提问");
+      status.textContent="⚠️ 暂不可用"; status.className="tag red";
+      hist.pop();
+    }finally{ busy=false; scroll(); }
+  }
+  panel.querySelector("#chatSend").addEventListener("click",send);
+  input.addEventListener("keydown",e=>{ if(e.key==="Enter") send(); });
+})();

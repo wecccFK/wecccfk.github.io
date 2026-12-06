@@ -253,3 +253,41 @@ footer b{color:var(--ink)}
 /* B站主页链接（贡献者卡片/页脚） */
 .bili-link{color:#fb7299;font-weight:700;text-decoration:none;border-bottom:2px dashed #fb7299}
 .bili-link:hover{color:#ff9db6}
+
+/* ---------- AI 助手「小机」悬浮窗（像素风） ---------- */
+.chat-fab{position:fixed;right:18px;bottom:18px;z-index:900;width:56px;height:56px;font-size:26px;cursor:pointer;
+  background:var(--brass-dk);color:#fff;border:3px solid var(--line-dark);
+  border-color:var(--line-light) var(--line-dark) var(--line-dark) var(--line-light);
+  box-shadow:var(--shadow);image-rendering:pixelated;transition:transform .12s}
+.chat-fab:hover{transform:translate(-2px,-2px)}
+.chat-fab:active{transform:translate(2px,2px)}
+.chat-panel{position:fixed;right:18px;bottom:86px;z-index:901;width:min(370px,calc(100vw - 32px));
+  height:min(500px,calc(100vh - 130px));display:flex;flex-direction:column;
+  background:var(--panel);border:3px solid var(--line-dark);
+  border-color:var(--line-light) var(--line-dark) var(--line-dark) var(--line-light);
+  box-shadow:var(--shadow)}
+.chat-panel[hidden]{display:none}
+.chat-head{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--panel2);
+  border-bottom:3px solid var(--line-dark);font-size:14px}
+.chat-head b{flex:1;letter-spacing:1px}
+.chat-x{background:none;border:2px solid var(--line-dark);color:var(--ink-dim);cursor:pointer;
+  width:24px;height:24px;font-size:12px;line-height:1;padding:0}
+.chat-x:hover{color:var(--red)}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;background:var(--bg);
+  border-left:3px solid var(--line-dark);border-right:3px solid var(--line-dark)}
+.chat-bubble{max-width:86%;padding:8px 11px;font-size:13px;line-height:1.55;white-space:pre-wrap;
+  border:2px solid var(--line-dark);box-shadow:3px 3px 0 rgba(0,0,0,.25)}
+.chat-me{align-self:flex-end;background:var(--brass);color:#241800}
+.chat-bot{align-self:flex-start;background:var(--panel2);color:var(--ink)}
+.chat-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:var(--panel2);
+  border-top:3px solid var(--line-dark)}
+.chip{cursor:pointer;font-size:12px;padding:4px 9px;background:var(--panel);color:var(--ink);
+  border:2px solid var(--line-dark);box-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.chip:hover{background:var(--teal);color:#fff}
+.chat-input{display:flex;gap:8px;padding:10px;background:var(--panel2);border-top:3px solid var(--line-dark)}
+.chat-input input{flex:1;font:inherit;font-size:13px;padding:8px 10px;background:var(--input-bg);
+  color:var(--ink);border:2px solid var(--line-dark);outline:none}
+.chat-input input:focus{border-color:var(--brass-dk)}
+.chat-send{cursor:pointer;width:40px;background:var(--brass-dk);color:#fff;font-size:16px;
+  border:2px solid var(--line-dark);border-color:var(--line-light) var(--line-dark) var(--line-dark) var(--line-light)}
+.chat-send:hover{filter:brightness(1.15)}

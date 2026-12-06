@@ -71,7 +71,7 @@ def main():
                 "date": (rel.get("published_at") or "")[:10],
                 "published_at": rel.get("published_at") or "",
                 "prerelease": bool(rel.get("prerelease")),
-                "test": bool(re.search(r"(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$", rel.get("tag_name",""), re.I)) or bool(rel.get("prerelease")),
+                "test": bool(re.search(r"(-by|-beta|-alpha|-test|-yp|-rc[0-9]*|-dev)$", rel.get("tag_name",""), re.I)) or bool(rel.get("prerelease")),
                 "url": a and a["browser_download_url"],
                 "release_url": rel.get("html_url"),
                 "body": rel.get("body") or "",

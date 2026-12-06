@@ -34,14 +34,16 @@ function rateOk(ip) {
 /* 实时仓库上下文缓存（30 分钟）——回答永远基于最新 Release/模组数据 */
 let ctxCache = { data: null, ts: 0 };
 async function buildContext() {
-  if (ctxCache.data && Date.now() - ctxCache.ts < 30 * 60 * 1000) return ctxCache.data;
+  if (ctxCache.data && Date.now() - ctxCache.ts < 5 * 60 * 1000) return ctxCache.data;
   const gh = (u, opt) => fetch(u, opt).then(r => r.ok ? r.json() : null).catch(() => null);
-  const TEST_RE = /(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$/i;
-  const [pack, manifest, sd, modsData] = await Promise.all([
+  const TEST_RE = /(-by|-beta|-alpha|-test|-yp|-rc[0-9]*|-dev)$/i;
+  const [pack, manifest, sd, modsData, atomText, apiRel] = await Promise.all([
     gh(`https://raw.githubusercontent.com/${REPO}/main/source/pack.json`),
     gh(`https://raw.githubusercontent.com/${REPO}/main/source/mods.manifest.json`),
     gh("https://wecccfk.github.io/site_data.json"),
     gh("https://wecccfk.github.io/mods_data.json"),
+    fetch(`https://github.com/${REPO}/releases.atom`).then(r => r.ok ? r.text() : null).catch(() => null),
+    gh(`https://api.github.com/repos/${REPO}/releases?per_page=10`, { headers: { Accept: "application/vnd.github+json" } }).catch(() => null),
   ]);
   /* 模组主源：站点 mods_data.json（cron 同步的中文名+分类数组）；兜底：仓库 manifest（是 {minecraft,neoforge,mods:[...]} 对象，需取 .mods） */
   let mods = Array.isArray(modsData) ? modsData : [];
@@ -52,13 +54,33 @@ async function buildContext() {
   /* 环境兜底：manifest 顶层也带 minecraft/neoforge */
   const envMc = ((pack || {}).dependencies || {}).minecraft || (manifest && manifest.minecraft) || null;
   const envNf = ((pack || {}).dependencies || {}).neoforge || (manifest && manifest.neoforge) || null;
-  /* 主源：site_data.json（cron 每 30 分钟同步，无限流）；兜底：GitHub API */
-  const rel = (sd && Array.isArray(sd.releases) && sd.releases.length)
-    ? sd.releases.map(r => ({ tag_name: r.tag, published_at: r.published_at || (r.date ? r.date + "T00:00:00Z" : null),
-        prerelease: !!r.prerelease, draft: false,
-        assets: r.url ? [{ name: "pack.mrpack", browser_download_url: r.url }] : [],
-        html_url: r.release_url || `https://github.com/${REPO}/releases` }))
-    : (Array.isArray(rels) ? rels.filter(r => r && !r.draft) : []);
+  /* 三源合并：site_data(富数据) 底座 ← atom 补秒级新版本 ← API 覆盖（若可达） */
+  const map = new Map();
+  (sd && Array.isArray(sd.releases) ? sd.releases : []).forEach(r => map.set(r.tag, {
+    tag_name: r.tag, published_at: r.published_at || (r.date ? r.date + "T00:00:00Z" : null),
+    prerelease: !!r.prerelease, draft: false, body: r.body || "",
+    assets: r.url ? [{ name: "pack.mrpack", browser_download_url: r.url }] : [],
+    html_url: r.release_url || `https://github.com/${REPO}/releases`,
+  }));
+  if (typeof atomText === "string") {
+    const ere = /<entry>[\s\S]*?<\/entry>/g; let em;
+    while ((em = ere.exec(atomText))) {
+      const e = em[0];
+      const tag = (e.match(/\/releases\/tag\/([^"<\s]+)/) || [])[1];
+      const up = (e.match(/<updated>([^<]+)<\/updated>/) || [])[1];
+      if (!tag) continue;
+      const ex = map.get(tag);
+      if (!ex) map.set(tag, { tag_name: tag, published_at: up || null, prerelease: false, draft: false,
+        body: "", assets: [], html_url: `https://github.com/${REPO}/releases/tag/${tag}`, _fresh: true });
+      else if (ex && !ex.published_at) ex.published_at = up || null;
+    }
+  }
+  (Array.isArray(apiRel) ? apiRel : []).forEach(r => {
+    if (!r || r.draft || !r.tag_name) return;
+    const ex = map.get(r.tag_name);
+    map.set(r.tag_name, { ...r, body: r.body || (ex && ex.body) || "", prerelease: !!r.prerelease });
+  });
+  const rel = [...map.values()];
   const stable = rel.find(r => !TEST_RE.test(r.tag_name) && !r.prerelease && (r.assets || []).some(a => a.name.endsWith(".mrpack")));
   const testing = rel.find(r => (TEST_RE.test(r.tag_name) || r.prerelease) && (r.assets || []).some(a => a.name.endsWith(".mrpack")));
   const cats = {};
@@ -75,6 +97,7 @@ async function buildContext() {
     `- 最新正式版: ${stable ? stable.tag_name : "未知"}（发布于 ${fd(stable && stable.published_at)}）`,
     stableUrl ? `- 正式版下载直链: ${stableUrl}` : "- 正式版下载: 见仓库 Releases 页",
     `- 最新测试版: ${testing ? `${testing.tag_name}（发布于 ${fd(testing.published_at)}）` : "暂无"}`,
+    rel.length ? `- 全部已知发布（新→旧）: ${rel.slice(0, 6).map(r => `${r.tag_name}（${fd(r.published_at)}${r._fresh ? "，刚发布、详细信息完善中，详情看 Releases 页" : ""}）`).join("、")}` : "",
     `- 游戏环境: Minecraft ${envMc || "1.21.1"} + NeoForge ${envNf || "21.1.268"}`,
     mods.length ? `- 模组共 ${mods.length} 个（${Object.entries(cats).map(([k, v]) => `${k} ${v} 个`).join("，")}）` : "- 模组数据此刻获取失败（显示 0 个）",
     mods.length ? `- 代表模组: ${keyMods}` : "",

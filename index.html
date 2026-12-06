@@ -122,7 +122,7 @@ document.getElementById("lightbox").addEventListener("click",function(){this.sty
 
 /* ===== 首页全量实时化：徽章/统计/Hero 下载按钮 全部读取仓库数据 ===== */
 (async()=>{
-  const TEST_RE=/(-by|-beta|-alpha|-test|-rc[0-9]*|-dev)$/i;
+  const TEST_RE=/(-by|-beta|-alpha|-test|-yp|-rc[0-9]*|-dev)$/i;
   const pick=l=>l.find(x=>!x.draft&&(x.assets||[]).some(a=>a.name.endsWith(".mrpack")));
 
   /* 1) 仓库元数据：pack.json（MC/NeoForge 版本） + mods.manifest.json（模组统计） */

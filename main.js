@@ -303,11 +303,11 @@ const CHAT_URL = "https://chat.web-tools.top"; /* packmate Worker（Cloudflare�
   const _esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const _label=u=>{
     if(/\.mrpack([?#]|$)/i.test(u)) return "⬇ 直接下载整合包";
-    if(/wecccfk\.github\.io\/mods\.html/i.test(u)) return "模组图鉴 ↗";
-    if(/wecccfk\.github\.io\/download\.html/i.test(u)) return "下载页 ↗";
-    if(/wecccfk\.github\.io\/changelog\.html/i.test(u)) return "更新日志 ↗";
+    if(/(wecccfk\.github\.io|mc\.web-tools\.top)\/mods\.html/i.test(u)) return "模组图鉴 ↗";
+    if(/(wecccfk\.github\.io|mc\.web-tools\.top)\/download\.html/i.test(u)) return "下载页 ↗";
+    if(/(wecccfk\.github\.io|mc\.web-tools\.top)\/changelog\.html/i.test(u)) return "更新日志 ↗";
     if(/^https:\/\/wecccfk\.github\.io\/?$/i.test(u)) return "官网首页 ↗";
-    if(/mc\.web-tools\.top/i.test(u)) return "官网镜像 ↗";
+    if(/^https:\/\/mc\.web-tools\.top\/?$/i.test(u)) return "官网镜像 ↗";
     if(/github\.com\/[^/]+\/[^/]+\/releases/i.test(u)) return "Releases 页 ↗";
     if(/github\.com\/[^/]+\/[^/]+\/issues/i.test(u)) return "去 Issues 反馈 ↗";
     if(/space\.bilibili\.com/i.test(u)) return "B站主页 ↗";

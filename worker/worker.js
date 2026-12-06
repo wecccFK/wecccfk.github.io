@@ -32,9 +32,9 @@ function rateOk(ip) {
 }
 
 /* 实时仓库上下文缓存（30 分钟）——回答永远基于最新 Release/模组数据 */
-let ctxCache = { data: null, ts: 0 };
-async function buildContext() {
-  if (ctxCache.data && Date.now() - ctxCache.ts < 5 * 60 * 1000) return ctxCache.data;
+let dataCache = { data: null, ts: 0 };
+async function fetchRepoData() {
+  if (dataCache.data && Date.now() - dataCache.ts < 5 * 60 * 1000) return dataCache.data;
   const gh = (u, opt) => fetch(u, opt).then(r => r.ok ? r.json() : null).catch(() => null);
   const TEST_RE = /(-by|-beta|-alpha|-test|-yp|-rc[0-9]*|-dev)$/i;
   const [pack, manifest, sd, modsData, atomText, apiRel] = await Promise.all([
@@ -89,7 +89,17 @@ async function buildContext() {
   const fd = t => t ? new Date(t).toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" }) : "—";
   const stableUrl = stable ? ((stable.assets || []).find(a => a.name.endsWith(".mrpack")) || {}).browser_download_url : null;
 
-  ctxCache.data = [
+  const out = { pack, mods, rel, stable, testing, envMc, envNf, cats, keyMods, stableUrl };
+  dataCache.data = out; dataCache.ts = Date.now();
+  return out;
+}
+
+/* 上下文按访客来源组装：镜像站访客收到镜像站链接 */
+function buildSystem(d, origin) {
+  const BASE = (origin || "").includes("mc.web-tools.top") ? "https://mc.web-tools.top" : "https://wecccfk.github.io";
+  const { pack, mods, rel, stable, testing, envMc, envNf, cats, keyMods, stableUrl } = d;
+  const fd = t => t ? new Date(t).toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" }) : "—";
+  return [
     "你是 Minecraft 整合包「重生之搞机之王」官网的像素风 AI 助手「大鹏鸟」。",
     `整合包作者: benshaokkkkk（B站: https://space.bilibili.com/3493107360336704 ）；网站与发布: wecccFK；仓库: https://github.com/${REPO}`,
     "以下实时数据每 30 分钟自动从代码仓库同步，回答必须以此为准，禁止编造版本号/数字/链接：",
@@ -101,15 +111,15 @@ async function buildContext() {
     `- 游戏环境: Minecraft ${envMc || "1.21.1"} + NeoForge ${envNf || "21.1.268"}`,
     mods.length ? `- 模组共 ${mods.length} 个（${Object.entries(cats).map(([k, v]) => `${k} ${v} 个`).join("，")}）` : "- 模组数据此刻获取失败（显示 0 个）",
     mods.length ? `- 代表模组: ${keyMods}` : "",
-    "- 官网页面（回答相关问题时优先给出这些链接，会渲染成按钮）：模组图鉴 https://wecccfk.github.io/mods.html（完整模组列表+搜索筛选+分支对比）｜下载页 https://wecccfk.github.io/download.html｜更新日志 https://wecccfk.github.io/changelog.html",
-    "- 大陆访客加速镜像（内容实时同步，访问更快）：https://mc.web-tools.top （两个域名内容完全相同）",
-    "- 铁律：模组数据缺失或被问到完整清单时，绝不编造模组名/数量，回答『完整实时列表在模组图鉴页』并给出 https://wecccfk.github.io/mods.html 即可",
+    `- 官网页面（回答相关问题时优先给出这些链接，会渲染成按钮）：模组图鉴 ${BASE}/mods.html（完整模组列表+搜索筛选+分支对比）｜下载页 ${BASE}/download.html｜更新日志 ${BASE}/changelog.html`,
+    (BASE === "https://wecccfk.github.io")
+      ? "- 大陆访客加速镜像（内容实时同步，访问更快）：https://mc.web-tools.top （两个域名内容完全相同）"
+      : "- 当前访客正通过镜像站访问；给站内链接时一律用镜像地址 ${BASE}".replace("${BASE}", BASE),
+`- 铁律：模组数据缺失或被问到完整清单时，绝不编造模组名/数量，回答『完整实时列表在模组图鉴页』并给出 ${BASE}/mods.html 即可`,
     "- 材质包（零雾构想 / cym PBR / CozyUI）不随包分发，需自行下载放入 resourcepacks/",
     "- 启动器: PCL2 / HMCL 导入 .mrpack 即可，首次启动自动联网下载模组（FTB 相关模组已内置）",
     "回答规则：简体中文，简短口语化（一般 3~6 句）；只回答这个整合包与 Minecraft 相关的问题；下载链接只用上面给出的直链；bug 反馈引导到仓库 Issues；无关问题礼貌拒绝并拉回主题。",
-  ].join("\n");
-  ctxCache.ts = Date.now();
-  return ctxCache.data;
+  ].filter(Boolean).join("\n");
 }
 
 const json = (o, status, cors) => new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
@@ -139,7 +149,7 @@ async function handle(request, env) {
     if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "empty_message" }, 400, cors);
 
     const stream = !!body.stream;
-    const system = await buildContext();
+    const system = buildSystem(await fetchRepoData(), origin);
 
     let upstream;
     try {

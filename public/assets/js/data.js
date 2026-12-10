@@ -208,6 +208,11 @@
       const slug = (mod.originalName || mod.file || '').replace(/^mods\//, '').replace(/[-_]?neoforge.*$/i, '').replace(/[-_]?\d.*$/, '');
       return `https://www.curseforge.com/minecraft/search?page=1&pageSize=20&search=${encodeURIComponent(slug || mod.name)}&class=mc-mods`;
     }
+    if (mod.source === 'github' && mod.url) {
+      const m = String(mod.url).match(/^https:\/\/github\.com\/[^/]+\/[^/]+/);
+      return m ? m[0] : '';
+    }
+    if (mod.source === 'bundled') return 'https://github.com/benshaokkkkk/MC-CODE/tree/main/compat-mod';
     return '';
   }
 
@@ -226,7 +231,7 @@
         size: m.size || 0,
         sha1: m.sha1 || '',
         source: m.source || 'modrinth',
-        sourceLabel: m.source === 'curseforge' ? 'CurseForge' : 'Modrinth',
+        sourceLabel: ({ curseforge: 'CurseForge', github: 'GitHub', bundled: '整合包自带' })[m.source] || 'Modrinth',
         project: m.project || '',
         projectUrl: projectUrl(m),
         downloadUrl: m.url || '',

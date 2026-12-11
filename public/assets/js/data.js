@@ -217,7 +217,8 @@
   }
 
   function normalizeMods(manifest, branch) {
-    const list = (manifest && manifest.mods) || [];
+    // 只统计模组：材质包 / 光影（file 以 resourcepacks/ 或 shaderpacks/ 开头）不算进模组图鉴
+    const list = ((manifest && manifest.mods) || []).filter((m) => !/^(resourcepacks|shaderpacks)\//.test(m.file || ''));
     return list.map((m, i) => {
       const cat = classify(m);
       const file = (m.file || '').replace(/^mods\//, '');

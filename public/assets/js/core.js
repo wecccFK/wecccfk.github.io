@@ -129,7 +129,15 @@
     { g: '页面', t: '模组图鉴', d: '全部模组 · 分类筛选 · 分支对比', url: 'mods.html', k: 'mods 模组 图鉴 列表 分类' },
     { g: '页面', t: '更新日志', d: '版本历史 · 完整 Release 说明', url: 'changelog.html', k: 'changelog 更新 日志 版本 release' },
     { g: '页面', t: '下载整合包', d: 'mrpack 下载 · 校验 · 安装教程', url: 'download.html', k: 'download 下载 安装 mrpack pcl2 hmcl 校验' },
+    { g: '页面', t: '联机服务器', d: '在线状态 · 一键启动 · CPU / 内存 / 网络', url: 'server.html', k: 'server 服务器 联机 开服 启动 状态 麦块 简幻欢 多人' },
+    { g: '页面', t: '在线地图', d: '世界地形 · 玩家实时位置', url: 'map.html', k: 'map 地图 在线地图 世界 玩家 位置 坐标' },
+    { g: '页面', t: '一键启动服务器', d: '服务器关着时谁都能叫醒它', url: 'server.html#startBtn', k: 'start 启动 开服 叫醒 唤醒 一键' },
+    { g: '页面', t: '服务器实时负载', d: 'CPU · 内存 · 网络 · 硬盘', url: 'server.html#cpuVal', k: 'cpu 内存 网络 硬盘 负载 性能 卡 tps' },
+    { g: '页面', t: '服务器历史曲线', d: '最近 1 小时 ~ 3 天', url: 'server.html#rangeSeg', k: 'history 历史 曲线 图表 在线人数' },
+    { g: '页面', t: '怎么进服', d: '装整合包 → 添加服务器 → 进服', url: 'server.html#joinSteps', k: 'join 进服 加入 地址 ip 怎么玩 联机教程' },
+    { g: '页面', t: '其他服务器', d: '简幻欢服务器的在线状态', url: 'server.html#otherServers', k: '简幻欢 simpfun 二服 其他' },
   ];
+  const MCAPI = 'https://mcapi.web-tools.top';
   let INDEX = null;
   async function buildIndex() {
     if (INDEX) return INDEX;
@@ -145,6 +153,38 @@
     ];
     return INDEX;
   }
+  /* 实时部分（服务器 / 在线玩家）：每次打开搜索都重新取，最多等 3 秒，取不到就跳过 */
+  const getJSON = (u) => Promise.race([
+    fetch(u, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+    new Promise((res) => setTimeout(() => res(null), 3000)),
+  ]).catch(() => null);
+  async function liveIndex() {
+    const [st, xs, lv] = await Promise.all([getJSON(MCAPI + '/api/status'), getJSON(MCAPI + '/api/servers'), getJSON(MCAPI + '/api/map/live?d=0')]);
+    const out = [];
+    const stName = { running: '在线', offline: '已关闭', starting: '启动中', stopping: '正在关闭' };
+    const mkAddr = (st && st.address) || 'k1.minekuai.com:20266';
+    const mkOn = st && st.state === 'running';
+    out.push({ g: '服务器', t: '麦块服务器', d: `${mkAddr} · ${st ? (stName[st.state] || '状态未知') : '状态未知'}${mkOn && st.players ? ` · ${st.players.online || 0} 人在线` : ''}`, url: 'server.html', k: `${mkAddr} 麦块 minekuai 主服 服务器 地址 ip` });
+    (Array.isArray(xs) ? xs : []).forEach((x) => out.push({ g: '服务器', t: x.name, d: `${x.address} · ${x.reachable ? `在线 · ${x.online || 0} 人` : '离线'}`, url: 'server.html#otherServers', k: `${x.address} ${x.panel || ''} 服务器 地址 ip` }));
+    const seen = new Set();
+    const pls = (lv && lv.data && Array.isArray(lv.data.players)) ? lv.data.players : [];
+    pls.forEach((p) => {
+      const n = (p.name || '').trim(); if (!n || seen.has(n)) return; seen.add(n);
+      out.push({ g: '在线玩家', t: n, d: `在地图上看他在哪 · X ${Math.round(p.x)} Z ${Math.round(p.z)}`, url: `map.html#${Math.round(p.x)},${Math.round(p.z)},10,${encodeURIComponent(n)}`, k: 'player 玩家 在线' });
+    });
+    ((st && st.players && st.players.list) || []).forEach((n) => {
+      if (seen.has(n)) return; seen.add(n);
+      out.push({ g: '在线玩家', t: n, d: '在麦块服务器里（地图上暂时没有位置）', url: 'server.html', k: 'player 玩家 在线' });
+    });
+    return out;
+  }
+  /* 输入两个数字（如「100 -250」「x100 z-250」）= 在地图上前往这个坐标 */
+  function coordItem(q) {
+    const m = q.replace(/[xXzZ:：=，,]/g, ' ').trim().match(/^(-?\d{1,7})\s+(-?\d{1,7})$/);
+    if (!m) return null;
+    const x = +m[1], z = +m[2];
+    return { g: '坐标', t: `前往 X ${x}，Z ${z}`, d: '在在线地图上打开这个位置', url: `map.html#${x},${z},10` };
+  }
 
   const ov = document.createElement('div');
   ov.id = 'searchOverlay';
@@ -153,7 +193,7 @@
     <div class="search-panel" role="dialog" aria-modal="true" aria-label="全局搜索">
       <div class="search-head">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 104.47 10.02l4.25 4.26 1.42-1.42-4.26-4.25A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/></svg>
-        <input id="searchInput" placeholder="搜索模组 / 版本 / 常见问题 / 页面…" autocomplete="off" spellcheck="false">
+        <input id="searchInput" placeholder="搜索模组 / 版本 / 玩家 / 服务器 / 坐标…" autocomplete="off" spellcheck="false">
         <button class="ghost-btn sm" id="searchClose" aria-label="关闭搜索">Esc</button>
       </div>
       <div id="searchResults" class="search-results"></div>
@@ -174,9 +214,22 @@
   function render() {
     const q = input.value.trim();
     const s = q.toLowerCase();
-    shown = s
-      ? items.filter((it) => `${it.t} ${it.d || ''} ${it.k || ''}`.toLowerCase().includes(s)).slice(0, 30)
-      : items.filter((it) => it.g === '页面').slice(0, 8);
+    const words = s.split(/\s+/).filter(Boolean);
+    const score = (it) => {
+      const t = it.t.toLowerCase(), all = `${t} ${it.d || ''} ${it.k || ''}`.toLowerCase();
+      if (!words.every((w) => all.includes(w))) return -1;
+      return t === s ? 0 : t.startsWith(s) ? 1 : t.includes(s) ? 2 : 3;
+    };
+    const ORDER = ['坐标', '在线玩家', '服务器', '页面', '常见问题', '版本', '模组'];
+    if (s) {
+      shown = items.map((it) => [it, score(it)]).filter((a) => a[1] >= 0)
+        .sort((a, b) => (ORDER.indexOf(a[0].g) - ORDER.indexOf(b[0].g)) || (a[1] - b[1]))
+        .map((a) => a[0]).slice(0, 30);
+      const c = coordItem(q); if (c) shown.unshift(c);
+    } else {
+      shown = items.filter((it) => it.g === '在线玩家' || it.g === '服务器').slice(0, 6)
+        .concat(items.filter((it) => it.g === '页面').slice(0, 6));
+    }
     if (!shown.length) {
       box.innerHTML = `<p class="search-empty">没有匹配「${R.esc(q)}」的结果</p>`;
       return;
@@ -194,9 +247,14 @@
     document.body.classList.add('nav-open');
     input.value = ''; sel = 0; shown = [];
     box.innerHTML = '<p class="search-empty">正在建立索引…</p>';
+    input.focus();
     items = await buildIndex();
     render();
-    input.focus();
+    liveIndex().then((lv) => {
+      if (ov.hidden) return;
+      items = [...lv, ...items.filter((it) => it.g !== '服务器' && it.g !== '在线玩家')];
+      render();
+    }).catch(() => {});
   }
   function closeSearch() {
     ov.hidden = true;
@@ -213,10 +271,11 @@
   ov.querySelector('#searchClose').addEventListener('click', closeSearch);
   ov.addEventListener('click', (e) => { if (e.target === ov) closeSearch(); });
   input.addEventListener('input', () => { sel = 0; render(); });
+  box.addEventListener('click', (e) => { if (e.target.closest('.search-item')) closeSearch(); });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
-    else if (e.key === 'Enter') { const it = shown[sel]; if (it) location.href = it.url; }
+    else if (e.key === 'Enter') { const it = shown[sel]; if (it) { closeSearch(); location.href = it.url; } }
   });
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); ov.hidden ? openSearch() : closeSearch(); }

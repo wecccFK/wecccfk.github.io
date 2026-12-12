@@ -28,7 +28,11 @@
     try {
       const r = await fetch(API + '/api/servers', { cache: 'no-store' });
       const d = await r.json();
-      if (r.ok && Array.isArray(d) && d.length) { sec.hidden = false; grid.innerHTML = d.map(card).join(''); }
+      if (r.ok && Array.isArray(d) && d.length) {
+        const first = sec.hidden;
+        sec.hidden = false; grid.innerHTML = d.map(card).join('');
+        if (first && location.hash === '#otherServers') sec.scrollIntoView({ block: 'start' });
+      }
     } catch (e) { /* 网络问题：保留上次的显示 */ }
     timer = setTimeout(poll, document.hidden ? 120000 : 20000);
   }

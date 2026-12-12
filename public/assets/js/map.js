@@ -79,6 +79,7 @@
   let regions = new Map(), regionSig = '', regionLatest = 0;
   let live = { players: [], status: 'offline', updated_at: 0 }, liveErr = null;
   let follow = null;                       /* 正在跟随的玩家 key */
+  let liveLoaded = false, pendingFollow = null;  /* 网址里带的跟随对象：等玩家位置第一次到了再生效 */
   const markers = new Map();
   let shownT = null;                        /* 时光机：正在回看的时刻（秒），null = 现在 */
   let ymax = null;                          /* 按高度查看：只显示 y ≤ ymax，null = 全部 */
@@ -126,10 +127,6 @@
       regions = new Map(list.map((r) => [r[0] + ',' + r[1], r[2]]));
       regionLatest = Math.max(0, ...list.map((r) => r[2]));
       if (layer) layer.redraw();
-      if (first) {
-        const b = regionBounds();
-        if (b) map.setMaxBounds(b.pad(0.6));
-      }
       drawDiff();
       renderLive();
     } catch (e) {
@@ -178,7 +175,8 @@
       if (hide) { if (map.hasLayer(m)) map.removeLayer(m); } else if (!map.hasLayer(m)) m.addTo(map);
     });
     markers.forEach((m, k) => { if (!seen.has(k)) { map.removeLayer(m); markers.delete(k); } });
-    if (follow && !seen.has(follow)) setFollow(null, true);
+    if (pendingFollow && liveLoaded) { const k = pendingFollow; pendingFollow = null; if (seen.has(k)) { setFollow(k, true); return; } }
+    if (follow && liveLoaded && !seen.has(follow)) setFollow(null, true);
     if (follow && !hide) { const r = rows.find((x) => x.key === follow); if (r) map.panTo(ll(r.x, r.z), { animate: true, duration: 0.4 }); }
   }
 
@@ -257,7 +255,7 @@
       try {
         const d = await api('/api/map/live?d=' + dim);
         live = { players: Array.isArray(d && d.players) ? d.players : [], status: ['live', 'delayed', 'offline'].includes(d && d.status) ? d.status : 'offline', updated_at: (d && d.updated_at) || 0 };
-        liveErr = null; liveFail = 0;
+        liveErr = null; liveFail = 0; liveLoaded = true;
         next = live.status === 'live' ? 3000 : live.status === 'offline' ? 15000 : 10000;
       } catch (e) {
         liveFail += 1;
@@ -510,7 +508,14 @@
     $('#zFit').onclick = () => { const b = regionBounds(); if (b) map.fitBounds(b, { padding: [30, 30] }); };
     readout();
 
-    if (hv && hv.follow) follow = hv.follow;
+    if (hv && hv.follow) pendingFollow = hv.follow;
+    /* 站内搜索跳转（只改了 # 后面的部分）：移动地图 / 跟随玩家 */
+    addEventListener('hashchange', () => {
+      const h = readHash(); if (!h) return;
+      if (follow) setFollow(null, true);
+      map.setView(ll(h.x, h.z), Math.min(H + EXTRA, Math.max(map.getMinZoom(), h.zoom)));
+      if (h.follow) { if (liveLoaded) { pendingFollow = null; const r = playerRows().find((x) => x.key === h.follow); if (r) setFollow(h.follow, true); } else pendingFollow = h.follow; }
+    });
     pollLive();
     pollServer();
     setupTime();

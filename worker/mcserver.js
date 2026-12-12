@@ -7,6 +7,8 @@
  *   - GET  /api/status   实时状态：运行状态、CPU、内存、硬盘、网络累计流量、在线玩家（Server List Ping）
  *   - GET  /api/history  最近 N 小时的采样（每分钟一次，cron 写入 D1，保留 3 天）
  *   - POST /api/start    一键启动：只在服务器「已关闭」时才会真正发启动指令；全站冷却 + 每 IP 限流
+ *   - GET  /api/servers  其他服务器（如简幻欢）的公开状态：在不在线、人数、版本、MOTD（只能 Ping，没有面板权限）
+ *   - GET  /api/servers/history?id=&hours=  其他服务器的在线记录（cron 每分钟 Ping 一次）
  *   - 只开放「启动」，不开放关服 / 重启 / 控制台，避免被人恶意关服
  *
  * 绑定：
@@ -23,6 +25,8 @@ const DEF_PORT = 20266;
 const KEEP_DAYS = 3;
 const DEF_MAP_SLUG = 'u3lddmnbzi';          /* 麦块公开地图分享码 */
 const MKC_PUBLIC = 'https://api.minekuai.cn/panel/public';
+/* 其他服务器：只做 Server List Ping（可用 env.EXTRA_SERVERS 覆盖，JSON 数组） */
+const DEF_EXTRA = [{ id: 'sf', name: '简幻欢服务器', host: 'play.simpfun.cn', port: 26049, panel: '简幻欢' }];
 const START_COOLDOWN_MS = 90 * 1000;      /* 全站：两次启动指令至少隔 90 秒 */
 const START_PER_IP = 3;                   /* 每 IP：30 分钟内最多点 3 次 */
 const START_IP_WINDOW_MS = 30 * 60 * 1000;
@@ -150,9 +154,10 @@ function motdText(desc) {
   return s;
 }
 
-async function players(env) {
+async function players(env) { return pingServer(env.MC_HOST || DEF_HOST, Number(env.MC_PORT || DEF_PORT)); }
+async function pingServer(host, port, timeoutMs) {
   try {
-    const { data, ping } = await slp(env.MC_HOST || DEF_HOST, Number(env.MC_PORT || DEF_PORT));
+    const { data, ping } = await slp(host, port, timeoutMs);
     const p = data.players || {};
     return {
       reachable: true,
@@ -252,10 +257,51 @@ async function mapProxy(req, env, sub) {
   return json(req, data, r.ok ? 200 : r.status, extra);
 }
 
+/* ---------- 其他服务器（只 Ping） ---------- */
+function extraList(env) {
+  try { const a = JSON.parse(env.EXTRA_SERVERS || ''); if (Array.isArray(a) && a.length) return a; } catch (e) { /* 用默认 */ }
+  return DEF_EXTRA;
+}
+let extraCache = { ts: 0, data: null };
+async function extraStatus(env, fresh = false) {
+  if (!fresh && extraCache.data && Date.now() - extraCache.ts < 15000) return extraCache.data;
+  const list = extraList(env);
+  const res = await Promise.all(list.map((x) => pingServer(x.host, Number(x.port), 6000)));
+  let seen = {};
+  try {
+    const r = await env.DB.prepare("SELECT k,v FROM kv WHERE k LIKE 'xseen:%'").all();
+    (r.results || []).forEach((row) => { seen[row.k.slice(6)] = Number(row.v); });
+  } catch (e) { seen = {}; }
+  const now = Date.now();
+  const data = list.map((x, i) => {
+    const p = res[i];
+    if (p.reachable) seen[x.id] = now;
+    return { id: x.id, name: x.name, panel: x.panel || '', address: `${x.host}:${x.port}`, ...p, ping: undefined, lastSeen: seen[x.id] || 0, ts: now };
+  });
+  try {
+    const ups = data.filter((d) => d.reachable).map((d) => env.DB.prepare('INSERT OR REPLACE INTO kv(k,v) VALUES(?1,?2)').bind('xseen:' + d.id, String(now)));
+    if (ups.length) await env.DB.batch(ups);
+  } catch (e) { /* 表还没建好时忽略 */ }
+  extraCache = { ts: now, data };
+  return data;
+}
+async function extraHistory(req, env) {
+  const u = new URL(req.url);
+  const id = String(u.searchParams.get('id') || '');
+  const hours = Math.min(72, Math.max(1, Number(u.searchParams.get('hours') || 24)));
+  let rows = [];
+  try {
+    const r = await env.DB.prepare('SELECT ts,up,players FROM xsamples WHERE id = ?1 AND ts >= ?2 ORDER BY ts').bind(id, Date.now() - hours * 3600000).all();
+    rows = (r.results || []).map((a) => [a.ts, a.up, a.players]);
+  } catch (e) { rows = []; }
+  return json(req, { id, hours, fields: ['ts', 'up', 'players'], rows }, 200, { 'Cache-Control': 'public, max-age=30' });
+}
+
 /* ---------- 采样 / 历史 ---------- */
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS samples (ts INTEGER PRIMARY KEY, state TEXT, cpu REAL, mem INTEGER, rx INTEGER, tx INTEGER, players INTEGER)',
   'CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)',
+  'CREATE TABLE IF NOT EXISTS xsamples (id TEXT, ts INTEGER, up INTEGER, players INTEGER, PRIMARY KEY (id, ts))',
   'CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, kind TEXT, ip TEXT)',
 ];
 async function ensureSchema(env) { await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s))); }
@@ -267,6 +313,14 @@ async function sample(env) {
   await env.DB.prepare('INSERT OR REPLACE INTO samples(ts,state,cpu,mem,rx,tx,players) VALUES(?1,?2,?3,?4,?5,?6,?7)')
     .bind(ts, s.state, s.cpu, s.mem, s.rx, s.tx, s.players.online || 0).run();
   await env.DB.prepare('DELETE FROM samples WHERE ts < ?1').bind(Date.now() - KEEP_DAYS * 86400000).run();
+}
+async function sampleExtra(env) {
+  await ensureSchema(env);
+  const ts = Math.floor(Date.now() / 60000) * 60000;
+  const xs = await extraStatus(env, true);
+  const st = xs.map((x) => env.DB.prepare('INSERT OR REPLACE INTO xsamples(id,ts,up,players) VALUES(?1,?2,?3,?4)').bind(x.id, ts, x.reachable ? 1 : 0, x.online || 0));
+  st.push(env.DB.prepare('DELETE FROM xsamples WHERE ts < ?1').bind(Date.now() - KEEP_DAYS * 86400000));
+  await env.DB.batch(st);
 }
 
 async function history(req, env) {
@@ -302,6 +356,8 @@ export default {
       if (url.pathname === '/api/status' && req.method === 'GET') return json(req, await getStatus(env, ctx));
       if (url.pathname === '/api/history' && req.method === 'GET') return await history(req, env);
       if (url.pathname === '/api/start' && req.method === 'POST') return await doStart(req, env, ctx);
+      if (url.pathname === '/api/servers' && req.method === 'GET') return json(req, await extraStatus(env), 200, { 'Cache-Control': 'public, max-age=10' });
+      if (url.pathname === '/api/servers/history' && req.method === 'GET') return await extraHistory(req, env);
       if (url.pathname === '/api/map' && req.method === 'GET') return await mapProxy(req, env, '');
       if (url.pathname === '/api/map/regions' && req.method === 'GET') return await mapProxy(req, env, '/regions');
       if (url.pathname === '/api/map/live' && req.method === 'GET') return await mapProxy(req, env, '/live');
@@ -314,5 +370,6 @@ export default {
   },
   async scheduled(event, env, ctx) {
     ctx.waitUntil(sample(env).catch(() => {}));
+    ctx.waitUntil(sampleExtra(env).catch(() => {}));
   },
 };

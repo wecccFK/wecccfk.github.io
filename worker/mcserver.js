@@ -238,7 +238,7 @@ async function mapProxy(req, env, sub) {
   const d = u.searchParams.get('d');
   const qs = sub && d != null && /^-?\d+$/.test(d) ? `?d=${d}` : '';
   const target = `${MKC_PUBLIC}/map/${encodeURIComponent(slug)}${sub}${qs}`;
-  const ttl = sub === '/live' ? 4000 : sub === '/regions' ? 20000 : 60000;
+  const ttl = sub === '/live' ? 2500 : sub === '/regions' ? 20000 : sub === '/timeline' ? 60000 : 60000;
   const hit = mapCache.get(target);
   if (hit && Date.now() - hit.ts < ttl) return json(req, hit.data);
   const r = await fetch(target, { headers: { 'Accept': 'application/json', 'User-Agent': 'Mozilla/5.0 (mcserver-worker)' } });
@@ -246,7 +246,10 @@ async function mapProxy(req, env, sub) {
   try { data = await r.json(); } catch (e) { data = { error: 'bad_upstream' }; }
   if (!sub && data && data.data && data.data.tile_url) data.data.tile_base = 'https://api.minekuai.cn';
   if (r.ok) { mapCache.set(target, { ts: Date.now(), data }); if (mapCache.size > 50) mapCache.clear(); }
-  return json(req, data, r.ok ? 200 : r.status);
+  const extra = {};
+  const ra = r.headers.get('Retry-After');
+  if (ra) { extra['Retry-After'] = ra; if (data && typeof data === 'object' && data.retry_after == null) data.retry_after = Number(ra) || 30; }
+  return json(req, data, r.ok ? 200 : r.status, extra);
 }
 
 /* ---------- 采样 / 历史 ---------- */
@@ -302,6 +305,7 @@ export default {
       if (url.pathname === '/api/map' && req.method === 'GET') return await mapProxy(req, env, '');
       if (url.pathname === '/api/map/regions' && req.method === 'GET') return await mapProxy(req, env, '/regions');
       if (url.pathname === '/api/map/live' && req.method === 'GET') return await mapProxy(req, env, '/live');
+      if (url.pathname === '/api/map/timeline' && req.method === 'GET') return await mapProxy(req, env, '/timeline');
       if (url.pathname === '/' || url.pathname === '/health') return json(req, { ok: true, service: 'mcserver' });
       return json(req, { error: 'not_found' }, 404);
     } catch (e) {

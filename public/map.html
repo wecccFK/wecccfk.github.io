@@ -71,21 +71,76 @@
   </div>
 </div>
 
-<main class="map-page">
+<main class="map-page" id="mapPage">
   <div class="map-bar">
-    <h1>在线地图 <span class="status-pill" id="mapPill"><i class="dot"></i><span>服务器状态读取中…</span></span></h1>
-    <select id="dimSel" class="map-sel" aria-label="切换维度" hidden></select>
-    <span class="dim" id="mapUpd">地图数据来自麦块联机</span>
-    <a class="btn ghost sm" href="https://minekuai.com/map/u3lddmnbzi" target="_blank" rel="noopener">麦块原版地图 ↗</a>
+    <div class="map-title">
+      <h1 id="mapTitle">在线地图</h1>
+      <button class="map-live" id="liveBtn" type="button" title="服务器与玩家位置状态"><i class="dot"></i><span id="liveText">正在连接…</span></button>
+    </div>
+    <div class="map-tools">
+      <div class="map-seg" id="dimSeg" role="group" aria-label="维度" hidden></div>
+      <select id="dimSel" class="map-sel" aria-label="维度" hidden></select>
+      <button class="map-hbtn" id="shareBtn" type="button" aria-label="分享这张地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 00-2.4 1.2l-6.7-3.4a3 3 0 000-1.6l6.7-3.4A3 3 0 1015 7l-6.7 3.4a3 3 0 100 3.2L15 17a3 3 0 103-1z"/></svg><span>分享</span></button>
+      <button class="map-hbtn" id="fsBtn" type="button" aria-label="全屏" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3H4zm10-5h6v5h-2V6h-4V4zM4 15h2v3h3v2H4v-5zm14 3v-3h2v5h-6v-2h4z"/></svg><span id="fsText">全屏</span></button>
+    </div>
   </div>
-  <div class="map-frame">
-    <div id="map" aria-label="服务器世界地图"></div>
-    <aside class="map-panel" id="mapPanel">
-      <button class="map-panel-head" id="panelToggle" aria-expanded="true"><b>在线玩家</b> <span id="pCount">0</span><i>▾</i></button>
-      <div class="map-plist" id="pList"><p class="dim">读取中…</p></div>
+  <div class="map-stage" id="stage">
+    <div id="map" aria-label="服务器世界地图" tabindex="0"></div>
+
+    <aside class="map-panel" id="mapPanel" aria-label="在线玩家">
+      <button class="map-panel-head" id="panelToggle" type="button" aria-expanded="true">
+        <b>在线玩家</b><span id="pCount"></span><i aria-hidden="true">▾</i>
+      </button>
+      <div class="map-follow-note" id="followNote" hidden></div>
+      <ul class="map-plist" id="pList"></ul>
     </aside>
-    <div class="map-coord" id="coord">x —, z —</div>
-    <div class="map-loading" id="mapLoading"><span>地图加载中…</span></div>
+
+    <div class="map-ycut" id="ycut" hidden>
+      <button type="button" class="map-cbtn wide" id="ycutBtn" title="按高度查看：只显示某个高度以下的方块，可以看到洞穴和建筑内部">⛏ <span id="ycutLabel">全部高度</span></button>
+      <div class="map-ycut-pop" id="ycutPop" hidden>
+        <label for="ycutRange">只看 Y ≤ <b id="ycutVal"></b></label>
+        <input type="range" id="ycutRange">
+        <div class="map-ycut-row"><button type="button" class="chip-btn sm" id="ycutReset">显示全部</button></div>
+      </div>
+    </div>
+
+    <div class="map-ctrl" role="group" aria-label="地图缩放">
+      <button type="button" class="map-cbtn" id="zIn" aria-label="放大" title="放大">＋</button>
+      <button type="button" class="map-cbtn" id="zOut" aria-label="缩小" title="缩小">－</button>
+      <button type="button" class="map-cbtn" id="zFit" aria-label="回到全图" title="回到全图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 4v-4h2v6h-6v-2h4z"/></svg></button>
+    </div>
+
+    <div class="map-readout">
+      <button type="button" class="map-coord" id="coordBtn" title="复制坐标"><em id="coordK">中心</em><span id="coordX">X —</span><span id="coordZ">Z —</span></button>
+      <span class="map-scale"><i id="scaleBar"></i><span id="scaleText">—</span></span>
+    </div>
+
+    <div class="map-time" id="timeBox" hidden>
+      <button type="button" class="map-time-pill" id="timePill">🕘 时光机 <small>看地图以前的样子</small></button>
+      <div class="map-time-panel" id="timePanel" hidden>
+        <div class="map-time-top">
+          <button type="button" class="map-cbtn" id="tPrev" title="上一帧（←）">⏮</button>
+          <button type="button" class="map-cbtn" id="tPlay" title="播放">▶</button>
+          <button type="button" class="map-cbtn" id="tNext" title="下一帧（→）">⏭</button>
+          <span class="map-time-label" id="tLabel">现在</span>
+          <select class="map-sel" id="tSpeed" aria-label="播放速度"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+          <label class="map-time-diff"><input type="checkbox" id="tDiff"> 变化高亮</label>
+          <button type="button" class="chip-btn sm" id="tNow">回到现在</button>
+          <button type="button" class="chip-btn sm" id="tFold">收起</button>
+        </div>
+        <input type="range" id="tRange" min="0" max="0" value="0" aria-label="选择时刻">
+        <div class="map-time-ends"><span id="tFirst"></span><span id="tLast"></span></div>
+      </div>
+    </div>
+
+    <div class="map-state" id="mapState">
+      <div class="map-state-card">
+        <span class="map-spin" aria-hidden="true"></span>
+        <b id="stateTitle">正在打开地图…</b>
+        <p id="stateDesc" class="dim"></p>
+        <button type="button" class="btn ghost sm" id="stateRetry" hidden>重试</button>
+      </div>
+    </div>
   </div>
 </main>
 

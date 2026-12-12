@@ -881,15 +881,10 @@ body.map-immersive .chat-fab { display: none; }
 /* 带 hidden 属性的地图部件一律隐藏（避免被上面的 display 规则顶掉） */
 .map-page [hidden] { display: none !important; }
 
-/* ---------- 服务器页：其他服务器（只 Ping） ---------- */
+/* ---------- 服务器页：其他服务器（只显示在线状态和人数） ---------- */
 .xsrv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
-.xsrv-card .srv-state h2 { font-size: clamp(19px, 2.6vw, 24px); }
-.xsrv-card .srv-kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.xsrv-motd { font-size: 13px; color: var(--muted); line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
-.xsrv-tag { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); margin-left: 8px; vertical-align: middle; }
-.xsrv-strip { display: flex; gap: 1px; height: 22px; align-items: stretch; border-radius: 6px; overflow: hidden; background: var(--surface-2); }
-.xsrv-strip i { flex: 1 1 0; background: var(--surface-3); }
-.xsrv-strip i.up { background: var(--green); }
-.xsrv-strip i.down { background: color-mix(in srgb, var(--red) 55%, transparent); }
-.xsrv-strip-cap { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+.xsrv-card .srv-state h2 { font-size: clamp(19px, 2.6vw, 24px); flex: 1 1 auto; min-width: 0; }
+.xsrv-count { text-align: right; flex: none; }
+.xsrv-count span { display: block; font-size: 12px; color: var(--muted); }
+.xsrv-count b { font-size: 22px; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .xsrv-grid { grid-template-columns: 1fr; } .srv-addr { padding: 10px 12px; gap: 8px; } .srv-addr code { font-size: 14px; min-width: 0; } }

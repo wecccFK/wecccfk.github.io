@@ -82,15 +82,21 @@
     }
 
     /* CPU：面板给的是「100 = 1 个核心」，换成占总算力的百分比 */
-    const cores = (s.cpuLimit || 200) / 100;
+    const cores = (s.cpuLimit || 400) / 100;
     const cpuPct = s.cpuLimit ? (s.cpu / s.cpuLimit) * 100 : s.cpu;
     $('#cpuCores').textContent = `${cores} 核`;
+    const ccs = $('#cpuChartSub'); if (ccs) ccs.textContent = `% · 满载 = ${cores} 核`;
     $('#cpuVal').innerHTML = st === 'offline' ? '—' : `${cpuPct.toFixed(1)}<small>%</small>`;
     $('#cpuSub').textContent = st === 'offline' ? '服务器没开' : `约等于用了 ${(s.cpu / 100).toFixed(2)} 个核心`;
     setBar($('#cpuBar'), st === 'offline' ? 0 : cpuPct);
 
     const memPct = s.memLimit ? (s.mem / s.memLimit) * 100 : 0;
     $('#memLim').textContent = '上限 ' + fmtBytes(s.memLimit);
+    if (s.memLimit) {
+      const gb = Math.round(s.memLimit / 1073741824);
+      CHARTS.mem.max = gb;
+      const mcs = $('#memChartSub'); if (mcs) mcs.textContent = `GB · 上限 ${gb} GB`;
+    }
     $('#memVal').innerHTML = st === 'offline' ? '—' : `${(s.mem / 1073741824).toFixed(2)}<small>GB</small>`;
     $('#memSub').textContent = st === 'offline' ? '服务器没开' : `${memPct.toFixed(0)}%（含 Java 预留的内存）`;
     setBar($('#memBar'), st === 'offline' ? 0 : memPct);
@@ -174,8 +180,8 @@
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
   const CHARTS = {
-    cpu: { series: [{ idx: 2, color: '--green', map: (v) => v == null ? null : v / (((last && last.cpuLimit) || 200) / 100) }], fmt: (v) => v.toFixed(1) + '%', min: 0, max: 100 },
-    mem: { series: [{ idx: 3, color: '--teal', map: (v) => v == null ? null : v / 1073741824 }], fmt: (v) => v.toFixed(2) + ' GB', min: 0, max: 8 },
+    cpu: { series: [{ idx: 2, color: '--green', map: (v) => v == null ? null : v / (((last && last.cpuLimit) || 400) / 100) }], fmt: (v) => v.toFixed(1) + '%', min: 0, max: 100 },
+    mem: { series: [{ idx: 3, color: '--teal', map: (v) => v == null ? null : v / 1073741824 }], fmt: (v) => v.toFixed(2) + ' GB', min: 0, max: 12 },
     net: { series: [{ idx: 4, color: '--teal', name: '下行' }, { idx: 5, color: '--accent', name: '上行' }], fmt: (v) => fmtRate(v), min: 0 },
     players: { series: [{ idx: 6, color: '--accent' }], fmt: (v) => Math.round(v) + ' 人', min: 0, minMax: 4, step: true },
   };

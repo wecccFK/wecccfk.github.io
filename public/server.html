@@ -127,7 +127,7 @@
       <div class="sec-head" style="margin-bottom:14px"><h2 style="font-size:20px">实时负载</h2></div>
       <div class="metric-grid">
         <div class="metric">
-          <div class="mh"><span>CPU</span><span id="cpuCores">2 核</span></div>
+          <div class="mh"><span>CPU</span><span id="cpuCores">4 核</span></div>
           <div class="mv" id="cpuVal">—</div>
           <div class="bar"><i id="cpuBar"></i></div>
           <div class="ms" id="cpuSub">占总算力的百分比</div>
@@ -166,8 +166,8 @@
         </div>
       </div>
       <div class="chart-grid">
-        <div class="chart-card"><h3>CPU 占用 <small>% · 满载 = 2 核</small></h3><div class="chart-box" data-chart="cpu"></div></div>
-        <div class="chart-card"><h3>内存 <small>GB · 上限 8 GB</small></h3><div class="chart-box" data-chart="mem"></div></div>
+        <div class="chart-card"><h3>CPU 占用 <small id="cpuChartSub">% · 满载 = 4 核</small></h3><div class="chart-box" data-chart="cpu"></div></div>
+        <div class="chart-card"><h3>内存 <small id="memChartSub">GB · 上限 12 GB</small></h3><div class="chart-box" data-chart="mem"></div></div>
         <div class="chart-card"><h3>网络 <span class="legend"><span><i style="background:var(--teal)"></i>下行</span><span><i style="background:var(--accent)"></i>上行</span></span></h3><div class="chart-box" data-chart="net"></div></div>
         <div class="chart-card"><h3>在线人数 <small>人</small></h3><div class="chart-box" data-chart="players"></div></div>
       </div>

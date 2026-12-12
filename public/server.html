@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>服务器 · 重生之搞机之王</title>
+<meta name="description" content="重生之搞机之王官方联机服务器：实时运行状态、CPU / 内存 / 网络负载、在线玩家，服务器关着时可以一键启动。">
+<meta name="theme-color" content="#12100d">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('rcsk-theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/img/logo-128.webp" alt="" width="30" height="30">
+      <span>重生之搞机之王<small>Create 整合包 · 1.21.1</small></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="mods.html">模组图鉴</a>
+      <a href="changelog.html">更新日志</a>
+      <a href="download.html">下载</a>
+      <a href="server.html">服务器</a>
+      <a href="map.html">地图</a>
+      <a href="index.html#faq">常见问题</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="search-trigger" id="searchBtn" aria-label="全局搜索">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 104.47 10.02l4.25 4.26 1.42-1.42-4.26-4.25A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/></svg>
+        <span>搜索</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn" id="themeBtn" aria-label="切换主题">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0-5a1 1 0 011 1v2a1 1 0 11-2 0V3a1 1 0 011-1zm0 17a1 1 0 011 1v2a1 1 0 11-2 0v-2a1 1 0 011-1zM2 12a1 1 0 011-1h2a1 1 0 110 2H3a1 1 0 01-1-1zm17 0a1 1 0 011-1h2a1 1 0 110 2h-2a1 1 0 01-1-1zM4.93 4.93a1 1 0 011.41 0l1.42 1.42a1 1 0 01-1.42 1.41L4.93 6.34a1 1 0 010-1.41zm12.31 12.31a1 1 0 011.41 0l1.42 1.42a1 1 0 01-1.42 1.41l-1.41-1.41a1 1 0 010-1.42zM19.07 4.93a1 1 0 010 1.41l-1.42 1.42a1 1 0 01-1.41-1.42l1.41-1.41a1 1 0 011.42 0zM6.34 17.66a1 1 0 010 1.41l-1.41 1.42a1 1 0 01-1.42-1.42l1.42-1.41a1 1 0 011.41 0z"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13.5A9 9 0 0110.5 3a9 9 0 1010.5 10.5z"/></svg>
+      </button>
+      <button class="icon-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="navDrawer" hidden>
+  <div class="drawer-panel" role="dialog" aria-label="导航菜单">
+    <div class="drawer-head">
+      <strong>导航</strong>
+      <button class="icon-btn" aria-label="关闭菜单" onclick="document.getElementById('menuBtn').click()">✕</button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="index.html">首页</a>
+      <a href="mods.html">模组图鉴</a>
+      <a href="changelog.html">更新日志</a>
+      <a href="download.html">下载整合包</a>
+      <a href="server.html">服务器状态</a>
+      <a href="map.html">在线地图</a>
+      <a href="index.html#faq">常见问题</a>
+    </nav>
+    <button class="btn ghost" data-open-search>搜索全站（Ctrl K）</button>
+  </div>
+</div>
+
+<main>
+  <section class="page-head">
+    <div class="wrap inner">
+      <h1>联机服务器</h1>
+      <p>麦块公益实例，装好了重生之搞机之王整合包服务器版。下面的数据每 5 秒从服务器面板实时读取一次；服务器关着的时候，谁都可以点一下把它叫醒。</p>
+      <div class="meta">
+        <span class="status-pill" id="apiPill"><i class="dot"></i><span>连接中…</span></span>
+        <span class="dim" id="updAt"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="srv-hero">
+        <article class="srv-card">
+          <div class="srv-state" id="srvState" data-s="unknown">
+            <i class="srv-lamp"></i>
+            <h2 id="stateText">读取中…<small id="stateSub">正在连接服务器面板</small></h2>
+          </div>
+          <div class="srv-addr">
+            <code id="addr">k1.minekuai.com:20266</code>
+            <button class="btn ghost sm" id="addrCopy" data-copy="k1.minekuai.com:20266" data-copy-label="服务器地址已复制">复制地址</button>
+          </div>
+          <div class="srv-kv">
+            <div><span>在线玩家</span><b id="kvPlayers">—</b></div>
+            <div><span>本次开服时间</span><b id="kvPing">—</b></div>
+            <div><span>已运行</span><b id="kvUptime">—</b></div>
+            <div><span>游戏版本</span><b id="kvVer">1.21.1</b></div>
+          </div>
+          <div class="srv-players" id="plist"></div>
+        </article>
+
+        <article class="srv-card srv-start">
+          <h2 style="font-size:19px">一键启动</h2>
+          <button class="btn go" id="startBtn" disabled>▶ 启动服务器</button>
+          <div class="srv-msg" id="startMsg" hidden></div>
+          <p id="startHint">只有服务器<b>关着</b>的时候才能点。启动大约需要 2～3 分钟，这个页面会自动刷新状态。为防止被刷，同一时间只接受一次启动，每人 30 分钟内最多 3 次。</p>
+          <p>本页不能关服或重启，那些操作只有服主能在面板里做。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="sec-head" style="margin-bottom:14px"><h2 style="font-size:20px">实时负载</h2></div>
+      <div class="metric-grid">
+        <div class="metric">
+          <div class="mh"><span>CPU</span><span id="cpuCores">2 核</span></div>
+          <div class="mv" id="cpuVal">—</div>
+          <div class="bar"><i id="cpuBar"></i></div>
+          <div class="ms" id="cpuSub">占总算力的百分比</div>
+        </div>
+        <div class="metric">
+          <div class="mh"><span>内存</span><span id="memLim">—</span></div>
+          <div class="mv" id="memVal">—</div>
+          <div class="bar"><i id="memBar"></i></div>
+          <div class="ms" id="memSub">—</div>
+        </div>
+        <div class="metric">
+          <div class="mh"><span>网络</span><span>实时速率</span></div>
+          <div class="net-row"><span>↓ 下行 <b id="rxRate">—</b></span></div>
+          <div class="net-row"><span>↑ 上行 <b id="txRate">—</b></span></div>
+          <div class="ms" id="netSub">本次开机累计 —</div>
+        </div>
+        <div class="metric">
+          <div class="mh"><span>硬盘</span><span id="diskLim">—</span></div>
+          <div class="mv" id="diskVal">—</div>
+          <div class="bar"><i id="diskBar"></i></div>
+          <div class="ms" id="diskSub">存档 + 模组 + 备份</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="toolbar">
+        <h2 style="font-size:20px;margin-right:auto">历史曲线</h2>
+        <div class="seg" id="rangeSeg" role="tablist" aria-label="时间范围">
+          <button class="chip-btn sm" data-h="1">1 小时</button>
+          <button class="chip-btn sm" data-h="6">6 小时</button>
+          <button class="chip-btn sm on" data-h="24">24 小时</button>
+          <button class="chip-btn sm" data-h="72">3 天</button>
+        </div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card"><h3>CPU 占用 <small>% · 满载 = 2 核</small></h3><div class="chart-box" data-chart="cpu"></div></div>
+        <div class="chart-card"><h3>内存 <small>GB · 上限 8 GB</small></h3><div class="chart-box" data-chart="mem"></div></div>
+        <div class="chart-card"><h3>网络 <span class="legend"><span><i style="background:var(--teal)"></i>下行</span><span><i style="background:var(--accent)"></i>上行</span></span></h3><div class="chart-box" data-chart="net"></div></div>
+        <div class="chart-card"><h3>在线人数 <small>人</small></h3><div class="chart-box" data-chart="players"></div></div>
+      </div>
+      <p class="dim" style="margin-top:10px;font-size:12.5px">每分钟记录一次，保留 3 天。时间按你电脑 / 手机的时区显示。</p>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="sec-head" style="margin-bottom:14px"><h2 style="font-size:20px">怎么进服</h2></div>
+      <ol class="join-steps">
+        <li><strong>装好整合包</strong><p>去 <a href="download.html">下载页</a> 装<b>正式版</b>客户端，版本要和服务器一致。</p></li>
+        <li><strong>添加服务器</strong><p>多人游戏 → 添加服务器，地址填 <code>k1.minekuai.com:20266</code>。</p></li>
+        <li><strong>进服玩</strong><p>语音聊天已开好（按 V 打开设置）。想看大家在哪，打开 <a href="map.html">在线地图</a>。</p></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <img src="assets/img/logo-128.webp" alt="" width="40" height="40">
+        <span><strong>重生之搞机之王</strong><small>以 Create 之名，重启工业浪漫</small></span>
+      </div>
+      <nav class="foot-links" aria-label="页脚导航">
+        <a href="index.html">首页</a>
+        <a href="mods.html">模组图鉴</a>
+        <a href="changelog.html">更新日志</a>
+        <a href="server.html">服务器</a>
+        <a href="map.html">地图</a>
+        <a href="index.html#faq">常见问题</a>
+        <a href="https://github.com/benshaokkkkk/MC-CODE/releases" target="_blank" rel="noopener">全部版本 ↗</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>作者 <b>benshaokkkkk</b> · 网站 <b>wecccFK</b></span>
+      <span>下载直链与校验值实时读取自 GitHub</span>
+    </div>
+  </div>
+</footer>
+
+<button id="backTop" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8l6 6-1.41 1.41L12 10.83l-4.59 4.58L6 14z"/></svg>
+</button>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/server.js"></script>
+<script src="assets/js/chat.js"></script>
+</body>
+</html>

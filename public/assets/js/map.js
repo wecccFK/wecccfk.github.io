@@ -428,6 +428,27 @@
       }
     }
   }
+  /* ---------- 纬度定位：输入 Z，地图移动到该纬度（保持当前经度 X） ---------- */
+  function setupGoto() {
+    const group = $('#gotoGroup');
+    if (!group) return;
+    const inp = $('#latIn'), btn = $('#gotoBtn');
+    const move = () => {
+      if (!map) return;
+      const v = Number(inp.value);
+      if (!Number.isFinite(v) || inp.value.trim() === '') { toast('请输入一个纬度（Z 坐标）数字', 'warn'); return; }
+      if (Math.abs(v) > 30000000) { toast('纬度超出世界范围了', 'warn'); return; }
+      const c = map.getCenter();
+      map.flyTo(ll(c.lng, -v), Math.max(map.getZoom(), map.getMinZoom()), { duration: 0.8 });
+      toast(`已移动到纬度 Z ${fmtN(Math.round(v))}`, 'ok');
+    };
+    btn.addEventListener('click', move);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); move(); } });
+    /* 输入框里默认显示当前纬度，方便直接改 */
+    const sync = () => { if (map && inp.value === '') inp.placeholder = '纬度 Z ' + Math.round(-map.getCenter().lat); };
+    map && map.on('move', sync);
+  }
+
   $('#shareBtn').addEventListener('click', async () => {
     writeHash();
     const url = location.href;
@@ -506,6 +527,7 @@
     $('#zIn').onclick = () => map.zoomIn();
     $('#zOut').onclick = () => map.zoomOut();
     $('#zFit').onclick = () => { const b = regionBounds(); if (b) map.fitBounds(b, { padding: [30, 30] }); };
+    setupGoto();
     readout();
 
     if (hv && hv.follow) pendingFollow = hv.follow;

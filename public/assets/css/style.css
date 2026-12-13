@@ -785,6 +785,9 @@ body.map-immersive .chat-fab { display: none; }
 .map-hbtn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border); border-bottom-width: 2px; background: var(--surface); color: var(--text); font: 600 13px var(--font); cursor: pointer; white-space: nowrap; }
 .map-hbtn:hover { background: var(--surface-2); }
 .map-hbtn svg { width: 17px; height: 17px; fill: currentColor; }
+.map-goto { display: inline-flex; align-items: center; gap: 6px; }
+.map-input { width: 92px; height: 36px; padding: 0 10px; border-radius: 9px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); font: 600 13px var(--font); text-align: center; }
+.map-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
 
 .map-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; isolation: isolate; background: var(--surface-2); }
 #map { position: absolute; inset: 0; z-index: 0; background: var(--surface-2); outline: none; }
@@ -867,6 +870,8 @@ body.map-immersive .chat-fab { display: none; }
 @media (max-width: 760px) {
   .map-hbtn span { display: none; }
   .map-hbtn { padding: 0 9px; }
+  .map-goto { gap: 4px; }
+  .map-input { width: 74px; font-size: 12.5px; }
   .map-live { max-width: 46vw; }
   .map-title h1 { font-size: 15px; }
   .map-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 46%; border-radius: 16px 16px 0 0; border-left: 0; border-right: 0; border-bottom: 0; }

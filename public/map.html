@@ -25,7 +25,7 @@
   <div class="wrap nav-inner">
     <a class="brand" href="index.html">
       <img src="assets/img/logo-128.webp" alt="" width="30" height="30">
-      <span>重生之搞机之王<small>Create 整合包 · 1.21.1</small></span>
+      <span>重生之搞机之王<small>地下酒吧整合包 · 1.20.1</small></span>
     </a>
     <nav class="nav-links" aria-label="主导航">
       <a href="index.html">首页</a>
@@ -80,6 +80,10 @@
     <div class="map-tools">
       <div class="map-seg" id="dimSeg" role="group" aria-label="维度" hidden></div>
       <select id="dimSel" class="map-sel" aria-label="维度" hidden></select>
+      <div class="map-goto" id="gotoGroup">
+        <input type="number" id="latIn" class="map-input" inputmode="numeric" placeholder="纬度 Z" aria-label="纬度 Z" title="输入纬度（Z 坐标），地图会移动到该纬度">
+        <button class="map-hbtn" id="gotoBtn" type="button" title="移动到该纬度"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.2 6.2-2.3 5.3-5.3 2.3 2.3-5.3 5.3-2.3z"/></svg><span>定位</span></button>
+      </div>
       <button class="map-hbtn" id="shareBtn" type="button" aria-label="分享这张地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 00-2.4 1.2l-6.7-3.4a3 3 0 000-1.6l6.7-3.4A3 3 0 1015 7l-6.7 3.4a3 3 0 100 3.2L15 17a3 3 0 103-1z"/></svg><span>分享</span></button>
       <button class="map-hbtn" id="fsBtn" type="button" aria-label="全屏" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3H4zm10-5h6v5h-2V6h-4V4zM4 15h2v3h3v2H4v-5zm14 3v-3h2v5h-6v-2h4z"/></svg><span id="fsText">全屏</span></button>
     </div>

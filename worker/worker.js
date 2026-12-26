@@ -1,5 +1,5 @@
 /**
- * packmate — 重生之搞机之王 官网 AI 助手代理
+ * packmate — 机器旅行 官网 AI 助手代理
  * 部署在 Cloudflare Workers（免费版）
  * 职责：保管 NVIDIA key（Secret）· CORS 白名单 · 每 IP 限流 · 注入实时仓库上下文 · SSE 流式转发
  * 部署：见 worker/DEPLOY.md（key 一律用 secret 注入，绝不写进本文件）
@@ -100,7 +100,7 @@ function buildSystem(d, origin) {
   const { pack, mods, rel, stable, testing, envMc, envNf, cats, keyMods, stableUrl } = d;
   const fd = t => t ? new Date(t).toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" }) : "—";
   return [
-    "你是 Minecraft 整合包「重生之搞机之王」官网的像素风 AI 助手「大鹏鸟」。",
+    "你是 Minecraft 整合包「机器旅行」官网的像素风 AI 助手「大鹏鸟」。",
     `整合包作者: benshaokkkkk（B站: https://space.bilibili.com/3493107360336704 ）；网站与发布: wecccFK；仓库: https://github.com/${REPO}`,
     "以下实时数据每 30 分钟自动从代码仓库同步，回答必须以此为准，禁止编造版本号/数字/链接：",
     `- 整合包当前版本: v${(pack && pack.versionId) || "未知"}`,

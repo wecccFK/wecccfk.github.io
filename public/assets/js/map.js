@@ -414,7 +414,7 @@
     const dd = dims.find((d) => d.index === dim) || dims[0] || {};
     const t = (cfg.title || '在线地图') + (dims.length > 1 ? ` · ${dd.label || ''}` : '');
     $('#mapTitle').textContent = t;
-    document.title = `${t} · 在线地图 · 重生之搞机之王`;
+    document.title = `${t} · 在线地图 · 机器旅行`;
     if (dims.length > 1) {
       const go = (v) => { location.href = location.pathname + '?d=' + v; };
       if (dims.length <= 4 && innerWidth > 760) {
@@ -452,7 +452,7 @@
   $('#shareBtn').addEventListener('click', async () => {
     writeHash();
     const url = location.href;
-    const title = `来看看「${(cfg && cfg.title) || '重生之搞机之王'}」的在线地图`;
+    const title = `来看看「${(cfg && cfg.title) || '机器旅行'}」的在线地图`;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try { await navigator.share({ title, text: title, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
     }

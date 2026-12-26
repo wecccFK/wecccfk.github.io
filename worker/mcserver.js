@@ -1,5 +1,5 @@
 /**
- * mcserver — 重生之搞机之王 服务器状态 / 一键启动 API
+ * mcserver — 机器旅行 服务器状态 / 一键启动 API
  * 部署在 Cloudflare Workers（免费版），自定义域名 mcapi.web-tools.top
  *
  * 职责：
